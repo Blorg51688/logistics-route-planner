@@ -1,55 +1,56 @@
 %%{init: {'theme':'base'}}%%
-%% U3 时序图：启动 → 加载配置 → 首次规划 → 画布渲染
+%% U3 时序图：启动 → 加载配置 → 首次车队规划 → 画布渲染
 %% 依据 src/main.cpp              main / parseOptions / showInteractive / renderToFile
 %%      src/io/ConfigLoader.cpp    ConfigLoader::load
 %%      src/io/IniFile.cpp         IniFile::loadFromFile / parse
-%%      src/io/StringUtil.h        trim（去注释与首尾空白）
-%%      src/gui/MainWindow.cpp     MainWindow 构造函数 / buildActions / buildDocks
-%%      src/gui/MainWindow.cpp     syncScene / replan / afterPlanReplaced
-%%      src/core/RoutePlanner.cpp  logistics::replan（首次规划入口）
-%%      src/core/RoutePlanner.cpp  makeCtx / buildAll / insertionStarts / finalize（内部）
-%%      src/gui/GraphScene.cpp     GraphScene::build / highlightRoute / setFleetRoutes / setVehicleMarks（#50）
+%%      src/gui/MainWindow.cpp     MainWindow 构造函数 / buildActions / buildDocks（#59/#62 两个 dock）
+%%                               replanFleet（fleetPristine ⇒ planFleet；否则逐车 replan + ReachScope）
+%%                               syncScene / afterVehiclePlanReplaced / auditSlowIsolationNow（#63）
+%%      src/core/RoutePlanner.cpp  logistics::planFleet（聚类→固定指派→走廊批量接力→转运→汇总→账本→腿→归位）
+%%                               reachScopesOf / applyIdleHoming / buildLegs / aggregateFleet
+%%      src/gui/GraphScene.cpp     GraphScene::build / setFleetRoutes / setVehicleMarks（#50/#62）
 %%      src/gui/MainWindow.cpp     canvasTargetRoutes（每车只画到下一个目标）
 %%      src/core/RoutePlanner.h    fastVehicleFlags（角色两色：慢车青 / 快车洋红，与职责表同源）
 %% ----
-%% 注意：首次规划走 MainWindow::replan → logistics::replan（以当前位置/时刻为起点），
-%% 不是 planRoute —— planRoute 只被 CLI --plan-summary / 自检 / 测试直接调用
-%% （src/main.cpp、src/gui/MainWindow.cpp:runActionSelfCheck、tests/）。
+%% 注意：首次规划走 MainWindow::replanFleet → logistics::planFleet（车队还没动过），
+%% 不是单车 replan —— 途中重规划才走逐车 replan（已执行前缀不重排，且按该车 ReachScope 断路）。
 %% 参与者是模块/对象；函数名出现在消息上，不当作参与者。
 sequenceDiagram
     participant main as main()
     participant Loader as ConfigLoader
     participant Ini as IniFile
     participant MW as MainWindow
-    participant Core as logistics::replan
+    participant Core as logistics::planFleet
     participant Scene as GraphScene
 
     main->>Loader: load(configPath, config)
     Loader->>Ini: loadFromFile(path)
     Ini-->>Loader: IniSection 列表（每条 IniRecord 自带 lineNo）
-    Loader->>Loader: 解析节点/边/车辆/订单/参数<br/>校验：缺节 / 字段数 / 类型 / 端点不存在 / ID 重复
+    Loader->>Loader: 解析节点/边/车辆/订单/参数<br/>校验：缺节 / 字段数 / 类型 / 端点不存在 / ID 重复 / 慢车出生点在本簇站
     Loader-->>main: Config{graph, vehicles, orders, general}
 
     Note over main: 构建 QApplication
-    main->>MW: new MainWindow(config)
-    Note right of MW: 初始化 state_（物理事实唯一权威来源）：<br/>atNodeId = 基地, atTimeMin = 发车时刻<br/>loadKg = 0（空载发车）, onboard 空<br/>nextEventMark_ = nextEventTimeMin(发车时刻, event_interval_min)
+    main->>MW: new MainWindow(config, configPath)
+    Note right of MW: 初始化 fleet_（每车一份 VehicleRuntime）：<br/>atNodeId = 各自 start_node（V01=W01，V02/V03/V04=T01/T02/T03）<br/>atTimeMin = 发车时刻（全部 08:00），loadKg = 0（空载发车）<br/>fleetClockMin_ = 最早发车时刻；nextEventMark_ = nextEventTimeMin(...)
 
     MW->>MW: buildActions()（5 条具名工具栏）/ buildDocks()
+    Note right of MW: #59/#62：右侧「信息」dock 三页（车辆 / 订单 / 中转与配送网）<br/>底部「日志」dock 一页；状态栏常驻软件内时间
     MW->>Scene: build(config_.graph, weight)
-    Note right of Scene: 按坐标摆放 NodeItem<br/>按有向边画 EdgeItem（箭头 + 权重标签）<br/>双向对同线，标签只让字典序小的一端显示
-    MW->>MW: replan()
+    Note right of Scene: 按坐标摆放 NodeItem<br/>按有向边画 EdgeItem（箭头 + 权重标签 + 道路三档样式）<br/>双向对同线，标签只让字典序小的一端显示
+    MW->>MW: replan() → replanFleet()
 
-    MW->>Core: replan(graph, vehicle, remainingOrders(),<br/>currentPositionId(), currentTimeMin(),<br/>weight, onboardGoods(), stash)
-    Note over Core: makeCtx：Order → Request（单笔超载/不可达一次判死）<br/>CostMatrix 建全源最短路（V×V×3）<br/>buildAll：三版插入序 → 紧急段 FIFO → 普通段 pair-insertion<br/>失败 repair → 全量兜底 → 降载；finalize 展平
-    Core-->>MW: RoutePlan（stops 是真源，含 offloads 与 metrics）
+    MW->>Core: planFleet(graph, vehicles, remainingOrders(), weight)
+    Note over Core: ① 聚类 + 簇→慢车固定指派（legVehicleEligible）<br/>② applyRelayLayer：跨簇单按 (S_A,S_B) 分组，走廊批量 L2 + 三遍扫描 + 定点收敛<br/>③ applyTransitLayer（判据②③）<br/>④ aggregateFleet → buildTransitLedger（账本从最终计划反查）<br/>⑤ buildLegs（腿最后展开，读实际执行值）<br/>⑥ applyIdleHoming（收工回主场）；全程按 ReachScope 过滤慢车边
+    Core-->>MW: FleetPlan（vehicles[] + legs + transitLegs + allocation*）
 
-    MW->>MW: afterPlanReplaced()
-    Note right of MW: nodeIndex_ = 0, stopCursor_ = 0<br/>updateVehicleTabs()（页签数 == [vehicles] 行数）<br/>不装货：车空载发车，货只在取货点 A 上车
+    MW->>MW: afterVehiclePlanReplaced(v)（每车游标归零）
+    MW->>MW: auditSlowIsolationNow()（#63：每次计划替换都逐帧审计慢车越簇）
+    Note right of MW: 不装货：车空载发车，货只在取货点 A 上车<br/>路线关键信息写进日志（#62：路线摘要 + 逐车指标）
     MW->>MW: syncScene()
     MW->>Scene: setFleetRoutes(canvasTargetRoutes(), selectedVehicle, fastVehicleFlags)
-    MW->>Scene: setVehicleMarks(各车 atNodeId, fastFlags)
-    Note right of Scene: #50 画布简化：只画每车到下一个目标的箭头（慢车青 / 快车洋红）<br/>每车在自己所在节点外画一个环（同节点多车 slot 错开）
-    MW->>MW: updatePanels()
+    MW->>Scene: setVehicleMarks(各车 atNodeId, fastFlags, vehicleIds)
+    Note right of Scene: #50 画布简化：只画每车到下一个目标的箭头（慢车青 / 快车洋红）<br/>每车在自己所在节点外画一个环（同节点多车 slot 错开，tooltip 带车号）
+    MW->>MW: updatePanels()（车辆一车一行 / 订单 7 列 / 中转站 5 列 / 账本 7 列三态）
     MW-->>main: 窗口就绪
 
     Note over main: 交互窗口 → showInteractive()<br/>离屏渲染 → renderToFile()<br/>无头探针 → --ui-probe / --self-check-actions
