@@ -36,247 +36,206 @@ footer { margin-top: 44px; padding-top: 14px; border-top: 1px solid #e2e8f0;
   font-size: 12.5px; color: #64748b; }
 </style></head><body>
 <h1>数据结构总览</h1>
-<p class="lead">系统的每一种结构画成一个方块，箭头写「传的是<strong>什么</strong>」。橙色 = 手写算法，蓝色 = 容器／结构本体，绿色 = 被算法承载的记录（Stop / OffloadLeg / StashState / RoutePlan / 各类记账），<strong>青色（teal，虚线框）= 规格三新增（腿 / 接力 / custody 审计）</strong>，紫色 = Qt 视图层。虚线 = 非顺序的控制流（改图、回写计划）。</p>
+<p class="lead">系统的每一种结构画成一个方块，箭头写「传的是<strong>什么</strong>」。橙色 = 手写算法，蓝色 = 容器／结构本体，绿色 = 被算法承载的记录（Stop / OffloadLeg / StashState / RoutePlan / 各类记账），<strong>青色（teal，虚线框）= 规格三/六新增（腿 / 走廊批量接力 / custody 审计）</strong>，<strong>橙色第 ④ 带 = 规格四～八（道路分级 / 归位 / 主场待命 / 慢车断路）</strong>，紫色 = Qt 视图层。虚线 = 非顺序的控制流（改图、回写计划）。</p>
 <p class="lead">读法：从左上 <code>config/default.ini</code> 顺着箭头往下，第三条带（事件与重规划）末尾会沿虚线回到 <code>RoutePlan</code> —— 这就是「重规划后计划换了一版」。表在下面，逐格与 <a href="../../docs/数据结构地图.md">docs/数据结构地图.md</a> 一致。</p>
-<p class="meta">数字口径：n = 节点数 30、m = 有向边数 106、k = 订单数（25）、s = 堆内条目数；config = 2 仓库 + 3 中转站 + 25 配送点、25 订单（全部 A→B 取送，总需求 516kg）、<strong>四车</strong> V01 400kg·1.00·1.50（快车）/ V02·V03·V04 160kg·1.25·0.80（慢车，全部 W01 08:00 发车）。规格二新增 <code>FleetPlan</code> / <code>TransitLeg</code> / 分配器 / 复调度输入；<strong>规格三新增</strong> <code>Leg</code> / <code>LegKind</code> / <code>CustodyReport</code> / <code>CustodyGap</code> 与四段流程（<code>buildLegs</code> / <code>applyRelayLayer</code>·<code>buildRelayChain</code> / <code>repairCustodyBreaks</code> / <code>auditCustody</code>），图里第 ③ 带「订单 → 腿（L1/L2/L3）→ 三段接力 → 转运账本 → custody 审计」就是它。表与流图见 <a href="../../docs/数据结构地图.md">docs/数据结构地图.md</a>（事实取自 <code>src/</code>；口径 = <strong>已提交基线</strong> <code>main</code> @ <code>359ad44</code>，2026-11-26 复核）。</p>
-<div class="legend"><span><i class="sw" style="background:#fff4e5;border:1.8px solid #e08a1e"></i>手写算法</span><span><i class="sw" style="background:#e9f2fd;border:1.8px solid #3a7bd5"></i>容器 / 结构本体</span><span><i class="sw" style="background:#eafaf0;border:1.8px solid #2f9e6b"></i>记录（被承载的数据）</span><span><i class="sw" style="background:#e6f7f5;border:1.8px dashed #00897b"></i>规格三新增（腿 / 接力 / custody 审计）</span><span><i class="sw" style="background:#f3ecfd;border:1.8px solid #8a5cd6"></i>Qt 视图层</span><span><i class="dashline"></i>虚线 = 改图 / 回写计划</span></div>
-<div class="box"><svg viewBox="0 0 1200 2010" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, Source Han Sans SC, Microsoft YaHei, sans-serif">
+<p class="meta">数字口径：n = 节点数 30、m = 有向边数 100、k = 订单数（25：13 簇内 + 12 跨簇，456kg）、s = 堆内条目数；config = 2 仓库 + 3 中转站 + 25 配送点、<strong>四车</strong> V01 400kg·1.00·1.50（快车，出生 W01）/ V02·V03·V04 160kg·1.25·0.80（慢车，分别出生 T01/T02/T03，全部 08:00 发车）。规格二新增 <code>FleetPlan</code> / <code>TransitLeg</code> / 分配器 / 复调度输入；<strong>规格三新增</strong> <code>Leg</code> / <code>LegKind</code> / <code>CustodyReport</code> / <code>CustodyGap</code>；<strong>规格六新增</strong>走廊批量接力（<code>CorridorBatch</code> / <code>CorridorTrip</code> / <code>relayTripStage1..4</code> / <code>relayConvergeTrips</code>）；<strong>规格四～八新增</strong>道路分级、空闲归位、主场待命、慢车物理断路（<code>ReachScope</code> / <code>reachAllowsEdge</code> / <code>auditSlowIsolation</code> / <code>homeWait</code>）。图里第 ③ 带是订单 → 腿 → 走廊批量接力 → 转运账本 → custody 审计，第 ④ 带是规格四～八。表与流图见 <a href="../../docs/数据结构地图.md">docs/数据结构地图.md</a>（事实取自 <code>src/</code>；口径 = <strong>已提交基线</strong> <code>main</code> @ <code>f53e540</code>，2026-12-08 复核）。</p>
+<div class="legend"><span><i class="sw" style="background:#fff4e5;border:1.8px solid #e08a1e"></i>手写算法</span><span><i class="sw" style="background:#e9f2fd;border:1.8px solid #3a7bd5"></i>容器 / 结构本体</span><span><i class="sw" style="background:#eafaf0;border:1.8px solid #2f9e6b"></i>记录（被承载的数据）</span><span><i class="sw" style="background:#e6f7f5;border:1.8px dashed #00897b"></i>规格三/六新增（腿 / 走廊批量接力 / custody 审计）</span><span><i class="sw" style="background:#fff4e5;border:1.8px solid #e08a1e"></i>规格四～八（道路分级 / 归位 / 待命 / 断路）</span><span><i class="sw" style="background:#f3ecfd;border:1.8px solid #8a5cd6"></i>Qt 视图层</span><span><i class="dashline"></i>虚线 = 改图 / 回写计划</span></div>
+<div class="box"><svg viewBox="0 0 1200 2480" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, Source Han Sans SC, Microsoft YaHei, sans-serif">
 <defs>
 <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker>
 <marker id="ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c2410c"/></marker>
 </defs>
-<rect x="0" y="60" width="1200" height="496" fill="#fbfdff"/>
+<rect x="0" y="60" width="1200" height="360" fill="#fbfdff"/>
 <line x1="0" y1="60" x2="1200" y2="60" stroke="#e2e8f0" stroke-width="1.5"/>
-<text x="18" y="52" font-size="13" font-weight="700" fill="#94a3b8">① 配置 → 图（io + 图存储 · 蓝色 = 容器 / 结构本体）</text>
-<rect x="0" y="556" width="1200" height="620" fill="#fdfbf7"/>
-<line x1="0" y1="556" x2="1200" y2="556" stroke="#e2e8f0" stroke-width="1.5"/>
-<text x="18" y="548" font-size="13" font-weight="700" fill="#94a3b8">② 最短路 → 调度状态（core · 橙色 = 手写算法，绿色 = 被承载的记录）</text>
-<rect x="0" y="1176" width="1200" height="356" fill="#f2fbfa"/>
-<line x1="0" y1="1176" x2="1200" y2="1176" stroke="#e2e8f0" stroke-width="1.5"/>
-<text x="18" y="1168" font-size="13" font-weight="700" fill="#00897b">③ 规格三 · 订单 → 腿（L1/L2/L3）→ 三段接力 → 转运账本 → custody 审计（青色虚线框 = 规格三新增）</text>
-<path d="M 610.0 1148.0 L 610.0 1196.0" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 820.0 1124.0 L 890.0 1150.0" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 820.0 1248.0 L 890.0 1248.0" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 610.0 1300.0 L 610.0 1348.0" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 820.0 1372.0 L 890.0 1348.0" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 610.0 1452.0 L 610.0 1500.0" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 820.0 1552.0 L 890.0 1552.0" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<text x="619" y="1188" font-size="11.5" fill="#00574e" text-anchor="start">订单 → 腿：本地单 1 条 / 跨簇单 3 条</text>
-<text x="855" y="1116" font-size="11.5" fill="#475569" text-anchor="middle">逐车计划</text>
-<text x="855" y="1240" font-size="11.5" fill="#475569" text-anchor="middle">职责表定车</text>
-<text x="619" y="1336" font-size="11.5" fill="#475569" text-anchor="start">L1.ready = 发车时刻 · L2.ready = L1 完成 · L3.ready = L2 完成</text>
-<text x="855" y="1336" font-size="11.5" fill="#475569" text-anchor="middle">易手事件</text>
-<text x="619" y="1488" font-size="11.5" fill="#475569" text-anchor="start">卸入 / 取走事件 → 逐单核对</text>
-<text x="855" y="1544" font-size="11.5" fill="#475569" text-anchor="middle">缺口清单</text>
-<text x="619" y="1580" font-size="11.5" fill="#475569" text-anchor="start">计划产物（STOP / TRANSIT 行）</text>
-<rect x="400" y="1196" width="420" height="104" rx="9" fill="#e6f7f5" stroke="#00897b" stroke-width="1.8" stroke-dasharray="7 4"/>
-<text x="412" y="1223" font-size="14" font-weight="700" fill="#00574e">buildLegs（订单 → 腿 L1/L2/L3）</text>
-<text x="412" y="1246" font-size="12.5" fill="#334155">本地单 1 条 customer-&gt;customer</text>
-<text x="412" y="1265" font-size="12.5" fill="#334155">跨簇单恰 3 条：客户→站 / 站→站 / 站→客户</text>
-<text x="412" y="1284" font-size="12.5" fill="#334155">执行车 = 职责表 legVehicleEligible（不硬编码车号）</text>
-<rect x="890" y="1196" width="280" height="104" rx="9" fill="#e6f7f5" stroke="#00897b" stroke-width="1.8" stroke-dasharray="7 4"/>
-<text x="902" y="1223" font-size="13" font-weight="700" fill="#00574e">Leg / LegKind / legs[]</text>
-<text x="902" y="1246" font-size="12.5" fill="#334155">readyTime 由前驱腿反推（构造性单调）</text>
-<text x="902" y="1265" font-size="12.5" fill="#334155">temporaryAssignment：估计 vs 实际</text>
-<text x="902" y="1284" font-size="12.5" fill="#334155">--dump-plan 的 LEG 行</text>
-<rect x="400" y="1348" width="420" height="104" rx="9" fill="#e6f7f5" stroke="#00897b" stroke-width="1.8" stroke-dasharray="7 4"/>
-<text x="412" y="1375" font-size="14" font-weight="700" fill="#00574e">applyRelayLayer → buildRelayChain</text>
-<text x="412" y="1398" font-size="12.5" fill="#334155">L1 本簇慢车 → L2 快车（站间）→ L3 对簇慢车</text>
-<text x="412" y="1417" font-size="12.5" fill="#334155">车等货：wait = max(窗口等待, ready − 到达)</text>
-<text x="412" y="1436" font-size="12.5" fill="#334155">前瞻 W = 60min / 站内停留 ≤ 60min 都是可行性判据</text>
-<rect x="890" y="1348" width="280" height="104" rx="9" fill="#eafaf0" stroke="#2f9e6b" stroke-width="1.8"/>
-<text x="902" y="1375" font-size="13" font-weight="700" fill="#12563c">TransitLeg 转运账本</text>
-<text x="902" y="1398" font-size="12.5" fill="#334155">buildTransitLedger（逐单全量易手）</text>
-<text x="902" y="1417" font-size="12.5" fill="#334155">inVehicle ≠ outVehicle；dwell ≤ 60</text>
-<text x="902" y="1436" font-size="12.5" fill="#334155">--dump-plan 的 TRANSIT 行 / GUI 7 列</text>
-<rect x="400" y="1500" width="420" height="104" rx="9" fill="#e6f7f5" stroke="#00897b" stroke-width="1.8" stroke-dasharray="7 4"/>
-<text x="412" y="1527" font-size="14" font-weight="700" fill="#00574e">CustodyReport / CustodyGap</text>
-<text x="412" y="1550" font-size="12.5" fill="#334155">只读 stops 的 transitUnloads/transitPickups/deliveries</text>
-<text x="412" y="1569" font-size="12.5" fill="#334155">不重算公式：Σ卸入 == Σ取走、送达或显式拒绝</text>
-<rect x="890" y="1500" width="280" height="104" rx="9" fill="#e6f7f5" stroke="#00897b" stroke-width="1.8" stroke-dasharray="7 4"/>
-<text x="902" y="1527" font-size="13" font-weight="700" fill="#00574e">auditCustody（期末 0 真断言）</text>
-<text x="902" y="1550" font-size="12.5" fill="#334155">四种缺口：unload-no-pickup / pickup-no-unload</text>
-<text x="902" y="1569" font-size="12.5" fill="#334155">/ kg-mismatch / undelivered-not-rejected</text>
-<text x="902" y="1588" font-size="12.5" fill="#334155">checkClosureCustodyContinuous 守着它</text>
-<line x1="0" y1="1532" x2="1200" y2="1532" stroke="#e2e8f0" stroke-width="1.5"/>
-<text x="18" y="1524" font-size="13" font-weight="700" fill="#94a3b8">④ 运行 · 事件 · 重规划 → 视图（紫色 = Qt 视图层，只读消费）</text>
-<line x1="0" y1="2064" x2="1200" y2="2064" stroke="#e2e8f0" stroke-width="1.5"/>
-<path d="M 610.0 540 L 610.0 560" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 400.0 612 L 320.0 612" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 400.0 612 L 40.0 612 L 40.0 744 L 400.0 744" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah)"/>
-<text x="168" y="602" font-size="11.5" fill="#475569" text-anchor="middle">行号 / 记录</text>
-<text x="170" y="736" font-size="11.5" fill="#475569" text-anchor="middle">parser</text>
-<path d="M 610.0 664 L 610.0 684" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 610.0 788 L 610.0 808" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 400.0 736 L 330.0 736 L 330.0 984 L 320.0 984" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 610.0 912 L 610.0 932" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 820.0 860 L 890.0 860" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 820.0 984 L 890.0 984" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 610.0 1036 L 610.0 1056" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 30.0 984 L 360.0 984 L 360.0 1108 L 820.0 1108" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 820.0 1108 L 890.0 1108" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 610.0 1160 L 610.0 1180" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 320.0 1232 L 400.0 1232" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 610.0 1284 L 610.0 1304" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 820.0 1356 L 890.0 1356" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 610.0 1408 L 610.0 1428" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 820.0 1480 L 890.0 1480" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 820.0 1480 L 890.0 1480" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 610.0 1532 L 610.0 1596" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 820.0 1604 L 890.0 1604" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 610.0 1656 L 610.0 1676" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 400.0 1728 L 348.0 1728 L 348.0 1852 L 320.0 1852" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 610.0 1780 L 610.0 1800" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 820.0 1728 L 872.0 1728 L 872.0 1852 L 890.0 1852" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 610.0 1904 L 610.0 1924" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 400.0 1976 L 320.0 1976" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
-<path d="M 400.0 1852 L 384.0 1852 L 384.0 860 L 400.0 860" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#ahd)"/>
-<path d="M 1170.0 1852 L 1195.0 1852 L 1195.0 400 L 880.0 400 L 880.0 886 L 820.0 886" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#ahd)"/>
-<path d="M 400.0 1976 L 396.0 1976 L 396.0 1356 L 400.0 1356" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#ahd)"/>
-<path d="M 30.0 1976 L 336.0 1976 L 336.0 1356 L 400.0 1356" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#ahd)"/>
-<text x="619" y="554" font-size="11.5" fill="#475569" text-anchor="start">文本</text>
-<text x="360" y="604" font-size="11.5" fill="#475569" text-anchor="middle">记录</text>
-<text x="619" y="678" font-size="11.5" fill="#475569" text-anchor="start">解析结果</text>
-<text x="619" y="802" font-size="11.5" fill="#475569" text-anchor="start">Config.graph</text>
-<text x="336" y="802" font-size="11.5" fill="#475569" text-anchor="start">Config.orders</text>
-<text x="619" y="926" font-size="11.5" fill="#475569" text-anchor="start">adjacency() 只读</text>
-<text x="855" y="852" font-size="11.5" fill="#475569" text-anchor="middle">node/edge</text>
-<text x="855" y="976" font-size="11.5" fill="#475569" text-anchor="middle">push/popMin</text>
-<text x="619" y="1050" font-size="11.5" fill="#475569" text-anchor="start">PathResult{nodes, totalWeight}</text>
-<text x="366" y="1050" font-size="11.5" fill="#475569" text-anchor="start">Request[]（取送对）</text>
-<text x="855" y="1100" font-size="11.5" fill="#475569" text-anchor="middle">Stop</text>
-<text x="619" y="1174" font-size="11.5" fill="#475569" text-anchor="start">stops[]（动作集为真源）</text>
-<text x="360" y="1224" font-size="11.5" fill="#475569" text-anchor="middle">在途货</text>
-<text x="619" y="1298" font-size="11.5" fill="#475569" text-anchor="start">offloads 记账</text>
-<text x="855" y="1348" font-size="11.5" fill="#475569" text-anchor="middle">custody</text>
-<text x="619" y="1422" font-size="11.5" fill="#475569" text-anchor="start">stops（真源）</text>
-<text x="855" y="1472" font-size="11.5" fill="#475569" text-anchor="middle">展平字段</text>
-<text x="619" y="1546" font-size="11.5" fill="#475569" text-anchor="start">扁平视图</text>
-<text x="855" y="1596" font-size="11.5" fill="#475569" text-anchor="middle">syncScene()</text>
-<text x="619" y="1670" font-size="11.5" fill="#475569" text-anchor="start">settleEventsUpTo(now)</text>
-<text x="354" y="1794" font-size="11.5" fill="#475569" text-anchor="start">抽到紧急单 3/40</text>
-<text x="619" y="1794" font-size="11.5" fill="#475569" text-anchor="start">抽到路况 27/40</text>
-<text x="878" y="1794" font-size="11.5" fill="#475569" text-anchor="start">抽到普通单/封路 10/40</text>
-<text x="619" y="1918" font-size="11.5" fill="#475569" text-anchor="start">needsReplan：增幅 ≥ 20% 且恰在相邻两站</text>
-<text x="360" y="1968" font-size="11.5" fill="#475569" text-anchor="middle">重放不可行</text>
-<text x="390" y="1298" font-size="11.5" fill="#475569" text-anchor="start">就地改 Edge::timeMin（baseTimeMin 不动）</text>
-<text x="1040" y="390" font-size="11.5" fill="#475569" text-anchor="middle">增删节点 / 边（GraphEdit）</text>
-<text x="402" y="1546" font-size="11.5" fill="#475569" text-anchor="start">回写 stops（新一版 RoutePlan）</text>
-<text x="342" y="1794" font-size="11.5" fill="#475569" text-anchor="start">回写（全量版）</text>
-<rect x="400" y="436" width="420" height="104" rx="9" fill="#e9f2fd" stroke="#3a7bd5" stroke-width="1.8"/>
-<text x="412" y="463" font-size="14" font-weight="700" fill="#123f6e">config/default.ini</text>
-<text x="412" y="486" font-size="12.5" fill="#334155">30 节点 / 106 有向边 / 25 订单</text>
-<text x="412" y="505" font-size="12.5" fill="#334155">车 4 台：V01 400kg 快车 + V02/V03/V04 160kg 慢车，08:00 发车</text>
-<rect x="400" y="560" width="420" height="104" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
-<text x="412" y="587" font-size="14" font-weight="700" fill="#8a4500">IniFile::parse（手写解析）</text>
-<text x="412" y="610" font-size="12.5" fill="#334155"># 注释 / [section] / 空行；报错带行号</text>
-<text x="412" y="629" font-size="12.5" fill="#334155">记录自带 lineNo ⇒ 报错能指到具体行</text>
-<rect x="30" y="560" width="290" height="104" rx="9" fill="#eafaf0" stroke="#2f9e6b" stroke-width="1.8"/>
-<text x="42" y="587" font-size="13" font-weight="700" fill="#12563c">IniRecord / IniSection</text>
-<text x="42" y="610" font-size="12.5" fill="#334155">键值行或逗号记录行 + lineNo</text>
-<text x="42" y="629" font-size="12.5" fill="#334155">findValue 返回记录本体</text>
-<rect x="400" y="684" width="420" height="104" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
-<text x="412" y="711" font-size="14" font-weight="700" fill="#8a4500">ConfigLoader::load → Config</text>
-<text x="412" y="734" font-size="12.5" fill="#334155">组装 + 校验：缺节 / 字段数 / 类型 / 端点 / 重复 ID</text>
-<text x="412" y="753" font-size="12.5" fill="#334155">输出 Config{graph, vehicles, orders, general}</text>
-<rect x="400" y="808" width="420" height="104" rx="9" fill="#e9f2fd" stroke="#3a7bd5" stroke-width="1.8"/>
-<text x="412" y="835" font-size="14" font-weight="700" fill="#123f6e">LogisticsGraph（邻接表）</text>
-<text x="412" y="858" font-size="12.5" fill="#334155">nodes_ 顺序表 + out_ 邻接表，下标对齐</text>
-<text x="412" y="877" font-size="12.5" fill="#334155">稀疏图：不用邻接矩阵（900 格几乎全空）</text>
-<text x="412" y="896" font-size="12.5" fill="#334155">indexOf O(n) / removeNode O(n+m)</text>
-<rect x="890" y="808" width="280" height="104" rx="9" fill="#eafaf0" stroke="#2f9e6b" stroke-width="1.8"/>
-<text x="902" y="835" font-size="13" font-weight="700" fill="#12563c">Node / Edge</text>
-<text x="902" y="858" font-size="12.5" fill="#334155">Edge 三权重 + baseTimeMin</text>
-<text x="902" y="877" font-size="12.5" fill="#334155">congested；baseTimeMin 永不改写</text>
-<rect x="400" y="932" width="420" height="104" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
-<text x="412" y="959" font-size="14" font-weight="700" fill="#8a4500">Dijkstra::shortestPath</text>
-<text x="412" y="982" font-size="12.5" fill="#334155">dist[] + previous[] + 惰性删除</text>
-<text x="412" y="1001" font-size="12.5" fill="#334155">三策略共用一份，只在 pickWeight 换维度</text>
-<text x="412" y="1020" font-size="12.5" fill="#334155">时间 O(m·n + m·log m)，n 点 / m 边</text>
-<rect x="890" y="932" width="280" height="104" rx="9" fill="#e9f2fd" stroke="#3a7bd5" stroke-width="1.8"/>
-<text x="902" y="959" font-size="13" font-weight="700" fill="#123f6e">MinHeap（无 decrease-key）</text>
-<text x="902" y="982" font-size="12.5" fill="#334155">Entry{key, value}，底层 vector</text>
-<text x="902" y="1001" font-size="12.5" fill="#334155">siftUp / siftDown / swapEntries</text>
-<text x="902" y="1020" font-size="12.5" fill="#334155">push / popMin 各 O(log s)，自写</text>
-<rect x="30" y="932" width="290" height="104" rx="9" fill="#eafaf0" stroke="#2f9e6b" stroke-width="1.8"/>
-<text x="42" y="959" font-size="13" font-weight="700" fill="#12563c">Request / StopSpec</text>
-<text x="42" y="982" font-size="12.5" fill="#334155">一张订单一个取送对（A/B/kg/窗口）</text>
-<text x="42" y="1001" font-size="12.5" fill="#334155">StopSpec：构造期的动作集中间态</text>
-<rect x="400" y="1056" width="420" height="104" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
-<text x="412" y="1083" font-size="14" font-weight="700" fill="#8a4500">pair-insertion + replay</text>
-<text x="412" y="1106" font-size="12.5" fill="#334155">枚举 (A,B) 的全部位置对，逐个重放评价</text>
-<text x="412" y="1125" font-size="12.5" fill="#334155">键 = (Σpenalty, 策略权重, tieKey)；停靠零耗时</text>
-<text x="412" y="1144" font-size="12.5" fill="#334155">单请求 O(n²) 位置对 × O(n) 重放 = O(n³)</text>
-<rect x="890" y="1056" width="280" height="104" rx="9" fill="#eafaf0" stroke="#2f9e6b" stroke-width="1.8"/>
-<text x="902" y="1083" font-size="13" font-weight="700" fill="#12563c">Stop（动作集 = 真源）</text>
-<text x="902" y="1106" font-size="12.5" fill="#334155">deliveries/pickups/offloads/reclaims</text>
-<text x="902" y="1125" font-size="12.5" fill="#334155">逐单 penalty：max(0, arr − 该单 we)</text>
-<text x="902" y="1144" font-size="12.5" fill="#334155">remainingLoadKg = 离开该站时在车量</text>
-<rect x="400" y="1180" width="420" height="104" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
-<text x="412" y="1207" font-size="14" font-weight="700" fill="#8a4500">buildAll（多起点 + 兜底 + 降载）</text>
-<text x="412" y="1230" font-size="12.5" fill="#334155">三版插入序（EDD / 按 A 聚簇 / 按 B 聚簇）</text>
-<text x="412" y="1249" font-size="12.5" fill="#334155">失败 → repair R≤3 → 全量兜底 → 降载 → 拒绝</text>
-<rect x="30" y="1180" width="290" height="104" rx="9" fill="#eafaf0" stroke="#2f9e6b" stroke-width="1.8"/>
-<text x="42" y="1207" font-size="13" font-weight="700" fill="#12563c">OnboardItem</text>
-<text x="42" y="1230" font-size="12.5" fill="#334155">车此刻在车上的货（订单 + 目的 B + kg）</text>
-<text x="42" y="1249" font-size="12.5" fill="#334155">少了它，重规划会先跑回基地</text>
-<rect x="400" y="1304" width="420" height="104" rx="9" fill="#eafaf0" stroke="#2f9e6b" stroke-width="1.8"/>
-<text x="412" y="1331" font-size="14" font-weight="700" fill="#12563c">RoutePlan（stops 是真源）</text>
-<text x="412" y="1354" font-size="12.5" fill="#334155">stops[] + offloads[] + metrics + 展平视图</text>
-<text x="412" y="1373" font-size="12.5" fill="#334155">扁平字段只在一处生成 ⇒ 不会各自走样</text>
-<rect x="890" y="1304" width="280" height="104" rx="9" fill="#eafaf0" stroke="#2f9e6b" stroke-width="1.8"/>
-<text x="902" y="1331" font-size="13" font-weight="700" fill="#12563c">OffloadLeg / StashState</text>
-<text x="902" y="1354" font-size="12.5" fill="#334155">降载 custody：站/单/kg/卸下/取回</text>
-<text x="902" y="1373" font-size="12.5" fill="#334155">Σ卸入 − Σ取回 = 0（期末）；跨重规划透传</text>
-<rect x="400" y="1428" width="420" height="104" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
-<text x="412" y="1455" font-size="14" font-weight="700" fill="#8a4500">finalize（唯一展平点）</text>
-<text x="412" y="1478" font-size="12.5" fill="#334155">stops → 扁平视图 + 指标汇总（一处生成）</text>
-<text x="412" y="1497" font-size="12.5" fill="#334155">所有规划出口各调一次</text>
-<rect x="890" y="1428" width="280" height="104" rx="9" fill="#eafaf0" stroke="#2f9e6b" stroke-width="1.8"/>
-<text x="902" y="1455" font-size="13" font-weight="700" fill="#12563c">聚合 → FleetPlan</text>
-<text x="902" y="1478" font-size="12.5" fill="#334155">aggregateFleet：车队汇总 + 分配表</text>
-<text x="902" y="1497" font-size="12.5" fill="#334155">vehicles[] / transitLegs[] / relocations[]</text>
-<rect x="400" y="1552" width="420" height="104" rx="9" fill="#f3ecfd" stroke="#8a5cd6" stroke-width="1.8"/>
-<text x="412" y="1579" font-size="14" font-weight="700" fill="#42257c">MainWindow 推进与结算</text>
-<text x="412" y="1602" font-size="12.5" fill="#334155">onAdvanceStop / onAdvanceMoment → settleEventsUpTo</text>
-<text x="412" y="1621" font-size="12.5" fill="#334155">nodeIndexAtTime：半路显示所在段的起点</text>
-<rect x="890" y="1552" width="280" height="104" rx="9" fill="#f3ecfd" stroke="#8a5cd6" stroke-width="1.8"/>
-<text x="902" y="1579" font-size="13" font-weight="700" fill="#42257c">GraphScene / NodeItem / EdgeItem</text>
-<text x="902" y="1602" font-size="12.5" fill="#334155">syncScene：高亮 isEdgeOnRoute</text>
-<text x="902" y="1621" font-size="12.5" fill="#334155">拥堵标记 / 车辆位置重绘</text>
-<text x="902" y="1640" font-size="12.5" fill="#334155">build O(m·n)，highlight O(m)</text>
-<rect x="400" y="1676" width="420" height="104" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
-<text x="412" y="1703" font-size="14" font-weight="700" fill="#8a4500">SimEvent::nextEventTimeMin + pickEvent</text>
-<text x="412" y="1726" font-size="12.5" fill="#334155">每 15min 一个事件刻，严格前进</text>
-<text x="412" y="1745" font-size="12.5" fill="#334155">权重由 event_level_* 派生：默认 27:3:9:1</text>
-<text x="412" y="1764" font-size="12.5" fill="#334155">Rng 手写 xorshift32：为可复现，不是被禁 STL</text>
-<rect x="30" y="1800" width="290" height="104" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
-<text x="42" y="1827" font-size="13" font-weight="700" fill="#8a4500">insertOrder（通用插单）</text>
-<text x="42" y="1850" font-size="12.5" fill="#334155">紧急 → FIFO 尾插；普通 → pair-insertion</text>
-<text x="42" y="1869" font-size="12.5" fill="#334155">装不下先降载；以当前位置/时刻重算</text>
-<rect x="400" y="1800" width="420" height="104" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
-<text x="412" y="1827" font-size="14" font-weight="700" fill="#8a4500">Traffic::simulateTrafficChange → TrafficReport</text>
-<text x="412" y="1850" font-size="12.5" fill="#334155">部分 Fisher-Yates 选 round(0.1×106)=11 条边</text>
-<text x="412" y="1869" font-size="12.5" fill="#334155">改 Edge::timeMin；baseTimeMin 永不动</text>
-<rect x="890" y="1800" width="280" height="104" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
-<text x="902" y="1827" font-size="13" font-weight="700" fill="#8a4500">GraphEdit</text>
-<text x="902" y="1850" font-size="12.5" fill="#334155">addRandomCustomer / closeRandomRoad</text>
-<text x="902" y="1869" font-size="12.5" fill="#334155">封路先 BFS 防封桥（不切孤岛）</text>
-<rect x="400" y="1924" width="420" height="104" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
-<text x="412" y="1951" font-size="14" font-weight="700" fill="#8a4500">needsReplan → replanIncremental</text>
-<text x="412" y="1974" font-size="12.5" fill="#334155">增幅 ≥ 20% 且恰在路线相邻两站才触发</text>
-<text x="412" y="1993" font-size="12.5" fill="#334155">顺序不变版重放：停靠不变，按新权重重算</text>
-<text x="412" y="2012" font-size="12.5" fill="#334155">任一段不可达 ⇒ 退回全量 replan</text>
-<rect x="30" y="1924" width="290" height="104" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
-<text x="42" y="1951" font-size="13" font-weight="700" fill="#8a4500">replan（全量兜底）</text>
-<text x="42" y="1974" font-size="12.5" fill="#334155">重放不可行时兜底：重跑构造（含多起点）</text>
-<text x="42" y="1993" font-size="12.5" fill="#334155">起点 = 车当前位置，带上在途货</text>
+<text x="18" y="82" font-size="13" font-weight="700" fill="#94a3b8">① 配置 → 图（io + 图存储 · 蓝色 = 容器 / 结构本体）</text>
+<rect x="0" y="420" width="1200" height="630" fill="#fdfbf7"/>
+<line x1="0" y1="420" x2="1200" y2="420" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="18" y="442" font-size="13" font-weight="700" fill="#94a3b8">② 最短路 → 调度状态（core · 橙色 = 手写算法，绿色 = 被承载的记录）</text>
+<rect x="0" y="1050" width="1200" height="600" fill="#f2fbfa"/>
+<line x1="0" y1="1050" x2="1200" y2="1050" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="18" y="1072" font-size="13" font-weight="700" fill="#00897b">③ 订单 → 腿（L1/L2/L3）→ 走廊批量接力 → 转运账本 → custody 审计（青色虚线框 = 规格三/六新增）</text>
+<rect x="0" y="1650" width="1200" height="400" fill="#fff8ec"/>
+<line x1="0" y1="1650" x2="1200" y2="1650" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="18" y="1672" font-size="13" font-weight="700" fill="#b45309">④ 规格四～八 · 跨城道路分级 / 空闲归位 / 主场待命 / 慢车物理断路</text>
+<rect x="0" y="2050" width="1200" height="400" fill="#f6f2fc"/>
+<line x1="0" y1="2050" x2="1200" y2="2050" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="18" y="2072" font-size="13" font-weight="700" fill="#8a5cd6">⑤ 运行 · 事件 · 重规划 → 视图（紫色 = Qt 视图层，只读消费）</text>
+<rect x="400" y="100" width="420" height="110" rx="9" fill="#e9f2fd" stroke="#3a7bd5" stroke-width="1.8"/>
+<text x="412" y="127" font-size="14" font-weight="700" fill="#123f6e">config/default.ini</text>
+<text x="412" y="150" font-size="12.5" fill="#334155">30 节点 / 100 有向边 / 25 订单（13 簇内 + 12 跨簇，456kg）</text>
+<text x="412" y="169" font-size="12.5" fill="#334155">四车：V01 400kg 快车（W01）+ V02–V04 160kg 慢车（T01/T02/T03），08:00</text>
+<text x="412" y="188" font-size="12.5" fill="#334155">道路分级：高速 180–240km / 国道 260km / 城内两级</text>
+<rect x="400" y="260" width="420" height="110" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
+<text x="412" y="287" font-size="14" font-weight="700" fill="#8a4500">IniFile::parse（手写 INI）</text>
+<text x="412" y="310" font-size="12.5" fill="#334155"># 注释 / [section] / 逗号记录行；报错带行号</text>
+<text x="412" y="329" font-size="12.5" fill="#334155">IniRecord 自带 lineNo；退役键在此拦下</text>
+<text x="412" y="348" font-size="12.5" fill="#334155">ConfigLoader::load → Config{graph, vehicles, orders, general}</text>
+<rect x="30" y="260" width="300" height="110" rx="9" fill="#e9f2fd" stroke="#3a7bd5" stroke-width="1.8"/>
+<text x="42" y="287" font-size="14" font-weight="700" fill="#123f6e">LogisticsGraph</text>
+<text x="42" y="310" font-size="12.5" fill="#334155">nodes_ 顺序表 + out_ 邻接表（下标对齐）</text>
+<text x="42" y="329" font-size="12.5" fill="#334155">Node/Edge：三权重 + baseTimeMin + congested</text>
+<text x="42" y="348" font-size="12.5" fill="#334155">indexOf O(n) / removeNode O(n+m)</text>
+<path d="M 610 210 L 610 260" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="616" y="231" font-size="11.5" fill="#475569">文本</text>
+<path d="M 400 315 L 330 315" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="371" y="311" font-size="11.5" fill="#475569">图 + 订单</text>
+<rect x="400" y="460" width="420" height="110" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
+<text x="412" y="487" font-size="14" font-weight="700" fill="#8a4500">Dijkstra::shortestPath + MinHeap</text>
+<text x="412" y="510" font-size="12.5" fill="#334155">dist[] + previous[] + 惰性删除（手写堆，无 decrease-key）</text>
+<text x="412" y="529" font-size="12.5" fill="#334155">三策略共用一份，只在 pickWeight 换维度</text>
+<text x="412" y="548" font-size="12.5" fill="#334155">时间 O(m·n + m·log m)</text>
+<rect x="400" y="610" width="420" height="110" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
+<text x="412" y="637" font-size="14" font-weight="700" fill="#8a4500">CostMatrix（V×V×3 全源最短路）</text>
+<text x="412" y="660" font-size="12.5" fill="#334155">建表/查询按 ReachScope 过滤：慢车只走本簇边，快车不限</text>
+<text x="412" y="679" font-size="12.5" fill="#334155">耗时 × timeFactor、成本 × costFactor（距离不乘）</text>
+<text x="412" y="698" font-size="12.5" fill="#334155">表按基础图建，路况改边后必须重建</text>
+<rect x="30" y="610" width="300" height="110" rx="9" fill="#eafaf0" stroke="#2f9e6b" stroke-width="1.8"/>
+<text x="42" y="637" font-size="14" font-weight="700" fill="#12563c">Request / StopSpec</text>
+<text x="42" y="660" font-size="12.5" fill="#334155">一张订单一个取送对（A/B/kg/逐单窗口）</text>
+<text x="42" y="679" font-size="12.5" fill="#334155">StopSpec = 构造期动作集中间态</text>
+<text x="42" y="698" font-size="12.5" fill="#334155">比较时按需生成排序后的动作 ID 列表</text>
+<rect x="400" y="760" width="420" height="110" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
+<text x="412" y="787" font-size="14" font-weight="700" fill="#8a4500">pair-insertion + replay + compareRoutes</text>
+<text x="412" y="810" font-size="12.5" fill="#334155">枚举 (A,B) 全部位置对，逐个重放评价</text>
+<text x="412" y="829" font-size="12.5" fill="#334155">键 = (Σpenalty, 策略权重, tieKey)；停靠零耗时</text>
+<text x="412" y="848" font-size="12.5" fill="#334155">失败 → repairRoute(R≤3) → 全量兜底 → 降载 → 拒绝</text>
+<rect x="890" y="760" width="280" height="110" rx="9" fill="#eafaf0" stroke="#2f9e6b" stroke-width="1.8"/>
+<text x="902" y="787" font-size="14" font-weight="700" fill="#12563c">Stop（动作集 = 真源）</text>
+<text x="902" y="810" font-size="12.5" fill="#334155">deliveries/pickups/offloads/reclaims</text>
+<text x="902" y="829" font-size="12.5" fill="#334155">transitUnloads/transitPickups</text>
+<text x="902" y="848" font-size="12.5" fill="#334155">逐单 penalty；remainingLoadKg</text>
+<rect x="400" y="910" width="420" height="110" rx="9" fill="#eafaf0" stroke="#2f9e6b" stroke-width="1.8"/>
+<text x="412" y="937" font-size="14" font-weight="700" fill="#12563c">RoutePlan（stops 是真源）</text>
+<text x="412" y="960" font-size="12.5" fill="#334155">stops[] + offloads[] + metrics + 展平视图</text>
+<text x="412" y="979" font-size="12.5" fill="#334155">homeNodeId / homed / homing*（归位字段）</text>
+<text x="412" y="998" font-size="12.5" fill="#334155">finalize 唯一展平点 → nodes/nodeArrivalMin</text>
+<rect x="890" y="910" width="280" height="110" rx="9" fill="#eafaf0" stroke="#2f9e6b" stroke-width="1.8"/>
+<text x="902" y="937" font-size="14" font-weight="700" fill="#12563c">OffloadLeg / StashState</text>
+<text x="902" y="960" font-size="12.5" fill="#334155">降载 custody：站/单/kg/卸下/取回</text>
+<text x="902" y="979" font-size="12.5" fill="#334155">Σ卸入 − Σ取回 = 0（期末）</text>
+<text x="902" y="998" font-size="12.5" fill="#334155">跨重规划透传</text>
+<path d="M 610 570 L 610 610" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="616" y="586" font-size="11.5" fill="#475569">PathResult</text>
+<path d="M 610 720 L 610 760" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="616" y="736" font-size="11.5" fill="#475569">leg 查询</text>
+<path d="M 820 815 L 890 815" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="861" y="811" font-size="11.5" fill="#475569">Stop</text>
+<path d="M 610 870 L 610 910" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="616" y="886" font-size="11.5" fill="#475569">stops</text>
+<path d="M 820 965 L 890 965" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="861" y="961" font-size="11.5" fill="#475569">custody</text>
+<rect x="400" y="1090" width="420" height="110" rx="9" fill="#e6f7f5" stroke="#00897b" stroke-width="1.8"/>
+<text x="412" y="1117" font-size="14" font-weight="700" fill="#00574e">buildLegs（订单 → 腿 L1/L2/L3）</text>
+<text x="412" y="1140" font-size="12.5" fill="#334155">本地单 1 条 customer-&gt;customer</text>
+<text x="412" y="1159" font-size="12.5" fill="#334155">跨簇单恰 3 条：客户→站 / 站→站 / 站→客户</text>
+<text x="412" y="1178" font-size="12.5" fill="#334155">执行车 = 职责表 legVehicleEligible；readyTime 由前驱反推</text>
+<rect x="890" y="1090" width="280" height="110" rx="9" fill="#e6f7f5" stroke="#00897b" stroke-width="1.8"/>
+<text x="902" y="1117" font-size="14" font-weight="700" fill="#00574e">Leg / LegKind / legs[]</text>
+<text x="902" y="1140" font-size="12.5" fill="#334155">readyTime 链（构造性单调）</text>
+<text x="902" y="1159" font-size="12.5" fill="#334155">temporaryAssignment：估计 vs 实际</text>
+<text x="902" y="1178" font-size="12.5" fill="#334155">--dump-plan 的 LEG / LEGDEGRADE 行</text>
+<rect x="400" y="1240" width="420" height="110" rx="9" fill="#e6f7f5" stroke="#00897b" stroke-width="1.8"/>
+<text x="412" y="1267" font-size="14" font-weight="700" fill="#00574e">applyRelayLayer / relayLayerOnce</text>
+<text x="412" y="1290" font-size="12.5" fill="#334155">跨簇单按 (S_A,S_B) 分组 ⇒ CorridorBatch</text>
+<text x="412" y="1309" font-size="12.5" fill="#334155">一条走廊的 L2 只插一次：整组同站取走/卸入</text>
+<text x="412" y="1328" font-size="12.5" fill="#334155">超容量按 ID 序拆趟（CorridorTrip）</text>
+<rect x="890" y="1240" width="280" height="110" rx="9" fill="#e6f7f5" stroke="#00897b" stroke-width="1.8"/>
+<text x="902" y="1267" font-size="14" font-weight="700" fill="#00574e">relayTripStage1..4 + converge</text>
+<text x="902" y="1290" font-size="12.5" fill="#334155">三遍扫描：L2 → L1 锚定 → L3 锚定</text>
+<text x="902" y="1309" font-size="12.5" fill="#334155">站时刻定点收敛（实测 2–3 轮）</text>
+<text x="902" y="1328" font-size="12.5" fill="#334155">收口复核只对真不自洽的单降级</text>
+<rect x="400" y="1390" width="420" height="110" rx="9" fill="#e6f7f5" stroke="#00897b" stroke-width="1.8"/>
+<text x="412" y="1417" font-size="14" font-weight="700" fill="#00574e">CustodyReport / CustodyGap / auditCustody</text>
+<text x="412" y="1440" font-size="12.5" fill="#334155">只读 stops 的 transitUnloads/transitPickups/deliveries</text>
+<text x="412" y="1459" font-size="12.5" fill="#334155">不重算公式：Σ卸入 == Σ取走、送达或显式拒绝</text>
+<text x="412" y="1478" font-size="12.5" fill="#334155">四种缺口：unload-no-pickup / pickup-no-unload / kg-mismatch / undelivered</text>
+<rect x="890" y="1390" width="280" height="110" rx="9" fill="#eafaf0" stroke="#2f9e6b" stroke-width="1.8"/>
+<text x="902" y="1417" font-size="14" font-weight="700" fill="#12563c">TransitLedger（账本三态）</text>
+<text x="902" y="1440" font-size="12.5" fill="#334155">在站 / 在途（Vxx HH:MM 取走）/ 已送达</text>
+<text x="902" y="1459" font-size="12.5" fill="#334155">buildTransitLedger 逐单全量易手 + 按时刻配对</text>
+<text x="902" y="1478" font-size="12.5" fill="#334155">inVehicle ≠ outVehicle；dwell ≤ 60</text>
+<rect x="400" y="1540" width="420" height="110" rx="9" fill="#e6f7f5" stroke="#00897b" stroke-width="1.8"/>
+<text x="412" y="1567" font-size="14" font-weight="700" fill="#00574e">repairCustodyBreaks（封路/路况断链）</text>
+<text x="412" y="1590" font-size="12.5" fill="#334155">判据只读计划产物：某笔卸入找不到同站另一台车的取走</text>
+<text x="412" y="1609" font-size="12.5" fill="#334155">用新图重跑该单三段接力；接不上才显式拒绝</text>
+<text x="412" y="1628" font-size="12.5" fill="#334155">默认数据与无跨簇事件逐字不变</text>
+<path d="M 610 1020 L 610 1028 L 850 1028 L 850 1084 L 610 1084 L 610 1090" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="356" y="1055" font-size="11.5" fill="#475569">stops（真源）</text>
+<path d="M 820 1145 L 890 1145" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="861" y="1141" font-size="11.5" fill="#475569">腿结构</text>
+<path d="M 610 1200 L 610 1240" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="616" y="1216" font-size="11.5" fill="#475569">跨簇单</text>
+<path d="M 820 1295 L 890 1295" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="861" y="1291" font-size="11.5" fill="#475569">三遍扫描</text>
+<path d="M 610 1350 L 610 1390" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="616" y="1366" font-size="11.5" fill="#475569">custody</text>
+<path d="M 820 1445 L 890 1445" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="861" y="1441" font-size="11.5" fill="#475569">易手事件</text>
+<path d="M 610 1500 L 610 1540" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="616" y="1516" font-size="11.5" fill="#475569">断链</text>
+<rect x="400" y="1690" width="420" height="110" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
+<text x="412" y="1717" font-size="14" font-weight="700" fill="#8a4500">homeNodeOf / applyIdleHoming / homeWait</text>
+<text x="412" y="1740" font-size="12.5" fill="#334155">慢车回本簇站、快车回起始仓库；已在主场不移动</text>
+<text x="412" y="1759" font-size="12.5" fill="#334155">归位是行驶：计入三项指标、不产生 penalty；幂等</text>
+<text x="412" y="1778" font-size="12.5" fill="#334155">homeWait：出生点 + 空车等 L1 货不计前瞻窗口 W</text>
+<rect x="890" y="1690" width="280" height="110" rx="9" fill="#eafaf0" stroke="#2f9e6b" stroke-width="1.8"/>
+<text x="902" y="1717" font-size="14" font-weight="700" fill="#12563c">RoutePlan 归位字段</text>
+<text x="902" y="1740" font-size="12.5" fill="#334155">homeNodeId / homeArrivalMin / homed</text>
+<text x="902" y="1759" font-size="12.5" fill="#334155">homingFromNodeId / homingDistanceKm…</text>
+<text x="902" y="1778" font-size="12.5" fill="#334155">warehouseReturnKm（回仓对照）</text>
+<rect x="400" y="1840" width="420" height="110" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
+<text x="412" y="1867" font-size="14" font-weight="700" fill="#8a4500">ReachScope / reachAllowsEdge + auditSlowIsolation</text>
+<text x="412" y="1890" font-size="12.5" fill="#334155">慢车只走两端都在本簇的边；快车不限</text>
+<text x="412" y="1909" font-size="12.5" fill="#334155">六处路径入口（矩阵/展平/腿估计/归位/重规划/插单）共用唯一谓词</text>
+<text x="412" y="1928" font-size="12.5" fill="#334155">审计独立实现；GUI 逐帧审计（已走过的节点也查）</text>
+<rect x="890" y="1840" width="280" height="110" rx="9" fill="#eafaf0" stroke="#2f9e6b" stroke-width="1.8"/>
+<text x="902" y="1867" font-size="14" font-weight="700" fill="#12563c">GraphScene::roadClassOf / EdgeItem</text>
+<text x="902" y="1890" font-size="12.5" fill="#334155">高速墨蓝粗双线 / 国道土黄虚线 / 城内浅灰细线</text>
+<text x="902" y="1909" font-size="12.5" fill="#334155">与 tools/generate_dataset.py::road_class 同句口径</text>
+<text x="902" y="1928" font-size="12.5" fill="#334155">线型 + 粗细 + 明度三重差异，灰度也能认</text>
+<path d="M 610 1650 L 610 1658 L 850 1658 L 850 1684 L 610 1684 L 610 1690" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="356" y="1670" font-size="11.5" fill="#475569">归位 / 待命</text>
+<path d="M 820 1745 L 890 1745" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="861" y="1741" font-size="11.5" fill="#475569">归位段</text>
+<path d="M 610 1800 L 610 1840" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="616" y="1816" font-size="11.5" fill="#475569">边准入</text>
+<path d="M 820 1895 L 890 1895" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="861" y="1891" font-size="11.5" fill="#475569">道路分级</text>
+<rect x="400" y="2090" width="420" height="110" rx="9" fill="#f3ecfd" stroke="#8a5cd6" stroke-width="1.8"/>
+<text x="412" y="2117" font-size="14" font-weight="700" fill="#42257c">MainWindow 推进 / 结算 / 事件分派</text>
+<text x="412" y="2140" font-size="12.5" fill="#334155">onAdvanceStop / onAdvanceMoment → settleEventsUpTo</text>
+<text x="412" y="2159" font-size="12.5" fill="#334155">两个 dock：右侧「信息」三页（车辆/订单/中转与配送网）</text>
+<text x="412" y="2178" font-size="12.5" fill="#334155">底部「日志」一页；车辆一车一行；账本状态三态</text>
+<rect x="890" y="2090" width="280" height="110" rx="9" fill="#f3ecfd" stroke="#8a5cd6" stroke-width="1.8"/>
+<text x="902" y="2117" font-size="14" font-weight="700" fill="#42257c">GraphScene / NodeItem / EdgeItem</text>
+<text x="902" y="2140" font-size="12.5" fill="#334155">syncScene：每车只画到下一个目标</text>
+<text x="902" y="2159" font-size="12.5" fill="#334155">角色两色（慢车青 / 快车洋红）+ 车辆环</text>
+<text x="902" y="2178" font-size="12.5" fill="#334155">道路三档样式；highlight O(m)</text>
+<rect x="400" y="2240" width="420" height="110" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
+<text x="412" y="2267" font-size="14" font-weight="700" fill="#8a4500">SimEvent / Traffic / GraphEdit → rescheduleFleet</text>
+<text x="412" y="2290" font-size="12.5" fill="#334155">每 15min 一个事件刻，等级派生 27:3:9:1</text>
+<text x="412" y="2309" font-size="12.5" fill="#334155">路况改 timeMin（baseTimeMin 不动）→ needsReplan</text>
+<text x="412" y="2328" font-size="12.5" fill="#334155">五级升级链；未受影响车路线逐字不变；repairCustodyBreaks 收口</text>
+<rect x="30" y="2240" width="300" height="110" rx="9" fill="#fff4e5" stroke="#e08a1e" stroke-width="1.8"/>
+<text x="42" y="2267" font-size="14" font-weight="700" fill="#8a4500">replanIncremental / replan</text>
+<text x="42" y="2290" font-size="12.5" fill="#334155">顺序不变版重放：停靠不变，按新权重重算</text>
+<text x="42" y="2309" font-size="12.5" fill="#334155">不可行 ⇒ 退回全量 replan</text>
+<text x="42" y="2328" font-size="12.5" fill="#334155">回退带入 OnboardItem 与 StashState</text>
+<path d="M 610 2050 L 610 2058 L 850 2058 L 850 2084 L 610 2084 L 610 2090" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="356" y="2070" font-size="11.5" fill="#475569">计划产物</text>
+<path d="M 820 2145 L 890 2145" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="861" y="2141" font-size="11.5" fill="#475569">syncScene()</text>
+<path d="M 610 2200 L 610 2240" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="616" y="2216" font-size="11.5" fill="#475569">事件</text>
+<path d="M 400 2295 L 330 2295" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="371" y="2291" font-size="11.5" fill="#475569">重放不可行</text>
+
 </svg></div>
 <details><summary>展开：同一张流通图的纯文本版（任何终端 / 编辑器可看，也是 <code>数据结构地图.md</code> 里的那一张）</summary>
-<pre>config/default.ini  （30 节点 / 106 有向边 / 25 订单 / 四车：V01 400kg·1.00·1.50 快车 + V02/V03/V04 160kg·1.25·0.80 慢车，全部 08:00）
+<pre>config/default.ini（30 节点 / 100 有向边 / 25 订单：13 簇内 + 12 跨簇 / 四车 V01 400kg 出生 W01 + V02–V04 160kg 出生 T01/T02/T03，全部 08:00）
    │ 文本
    ▼
-IniFile::parse ──────► IniSection / IniRecord（每条自带 lineNo，报错才能点行）
+IniFile::parse ──────► IniSection / IniRecord（每条自带 lineNo，报错才能指到行）
    │                     ▲ 退役键（service_time_min / event_weight_*）在此带行号报错
    ▼
 ConfigLoader::load ──► Config{ graph, vehicles(6 列), orders(7 列), general(事件等级) }
@@ -289,36 +248,41 @@ LogisticsGraph{ nodes_ + out_ }      Order[] ─► Request{orderId, A, B, kg, [
 Dijkstra::shortestPath ◄──► MinHeap         │
    │ PathResult                            │
    ▼                                       ▼
-CostMatrix（V×V×3 全源最短路；耗时×timeFactor、成本×costFactor，距离不乘）
+CostMatrix（V×V×3 全源最短路；建表/查询按 ReachScope 过滤；耗时×timeFactor、成本×costFactor，距离不乘）
    ▼
-buildAll（整批构造：三版插入序 → 紧急段 FIFO → 普通段 pair-insertion；失败 repair→兜底→降载）
+pair-insertion + replay（整批构造：三版插入序 → 紧急段 FIFO → 普通段 pair-insertion；失败 repair→兜底→降载）
    │ 每次评价 ──► replay(StopSpec[])：时间/等待/逐单 penalty/前缀载重/F1–F7
    ▼
-RoutePlan{ stops[] = **真源**；offloads[]；metrics }  ◄── OnboardItem / StashState（重规划输入）
-   │      ├──► Stop{ deliveries/pickups/offloads/reclaims + phase + 时刻 + remainingLoadKg }
+RoutePlan{ stops[] = **真源**；offloads[]；metrics；homeNodeId/homed/homing*（归位字段） }
+   │      ├──► Stop{ deliveries/pickups/offloads/reclaims/transitUnloads/transitPickups + phase + 时刻 + remainingLoadKg }
    │      └──► OffloadLeg（降载 custody：同车卸、同车取）
    │ finalize（**唯一展平点**）
    ▼
-扁平视图 nodes / nodeArrivalMin / nodeIsStop
+applyRelayLayer（走廊批量接力）：跨簇单按 (S_A,S_B) 分组 ⇒ CorridorBatch；一条走廊的 L2 只插一次（整组同站取走/卸入）；
+   │ 三遍扫描 relayTripStage1..4（L2 → L1 锚定 → L3 锚定）+ relayConvergeTrips 站时刻定点收敛；收口复核只对真不自洽的单降级
+   ▼
+buildLegs（订单 → 腿）：本地单 1 条 customer->customer；跨簇单 3 条（L1 客户→本簇站 / L2 站→站 / L3 对簇站→客户）
+   │ 执行车 = 职责表 legVehicleEligible；readyTime 由前驱腿反推；--dump-plan 的 LEG / LEGDEGRADE 行
+   ▼
+applyIdleHoming（收工回主场：慢车 = 本簇站、快车 = 起始仓库；归位是行驶，计入三项指标、不产生 penalty、幂等）
+   │ homeWait：出生点 + 空车等 L1 货不计前瞻窗口 W（规格八 #65）
+   ▼
+buildTransitLedger（账本三态：在站 / 在途（Vxx HH:MM 取走）/ 已送达）
    │
    ▼
-MainWindow 推进：onAdvanceStop（**到达前逐刻结算**）/ onAdvanceMoment ──► nodeIndexAtTime（半路显示段起点）
-   │ settleEventsUpTo(now) —— 事件结算挂在“软件时间前进”上
+auditCustody（只读 stops 的 transitUnloads/transitPickups/deliveries；不重算公式：Σ卸入 == Σ取走、送达或显式拒绝）
+   │ repairCustodyBreaks：封路/路况断链 ⇒ 新图重跑该单三段接力，接不上才显式拒绝
    ▼
-SimEvent::nextEventTimeMin（每 15min 一个刻，严格前进）+ pickEvent（等级派生 27:3:9:1）
-   │ 抽中的那一类
-   ├─ Traffic::simulateTrafficChange ──► TrafficReport ──► needsReplan？
-   │        └── 就地改 Edge::timeMin（**baseTimeMin 永不动**）
-   ├─ RoutePlanner::insertOrder（紧急 → FIFO 尾插；普通 → pair-insertion）
-   └─ GraphEdit::addRandomCustomer / closeRandomRoad（改图；封路前先 BFS，不封桥）
-   │
+MainWindow 推进：onAdvanceStop / onAdvanceMoment ──► settleEventsUpTo(now)
+   │ 事件由软件时间前进驱动（每 15min 一个刻，等级派生 27:3:9:1）
    ▼
-replanIncremental（**顺序不变版重放**：停靠顺序不变，按新权重重放；不可行则退回全量 replan）
-   │ 回退带入 OnboardItem 与 StashState，否则暂存货凭空消失
-   └──► 回写 RoutePlan（新一版 stops）──► 回到上面的 finalize
-   │
+SimEvent / Traffic / GraphEdit ──► rescheduleFleet（五级升级链；未受影响车路线逐字不变）
+   │ 路况改 Edge::timeMin（baseTimeMin 不动）→ needsReplan？→ replanIncremental（顺序不变版重放；不可行退全量）
    ▼
-GraphScene::syncScene（路径高亮 isEdgeOnRoute / 拥堵标记 / 车辆位置）</pre></details>
+GraphScene::syncScene（每车只画到下一个目标；角色两色 + 车辆环；道路三档样式）
+   │ 界面：两个 dock —— 右侧「信息」三页（车辆 / 订单 / 中转与配送网），底部「日志」一页
+   ▼
+ReachScope / reachAllowsEdge（慢车物理断路唯一过滤点）+ auditSlowIsolation（独立审计，GUI 逐帧）</pre></details>
 <h3>2. 表 1 · 存储与配置层（结构本体 + 承载它的记录）</h3>
 <div class="tblwrap"><table><thead><tr>
 <th>结构</th>
@@ -331,7 +295,7 @@ GraphScene::syncScene（路径高亮 isEdgeOnRoute / 拥堵标记 / 车辆位置
 </tr></thead><tbody>
 <tr><td><code>IniFile</code>·<code>IniSection</code>·<code>IniRecord</code></td><td>INI 文本 → 带行号的记录序列（节 → 记录）</td><td>解析错误必须报行号 ⇒ 记录自带 <code>lineNo</code>，而且 <code>findValue</code> 返回<strong>记录本体</strong>而非值（报错时才带得上行号）；节数与记录数都很小（<code>[general]</code> 8 行）⇒ 顺序 <code>vector</code> 足够，不必建键索引</td><td><code>parse</code> O(L)（L = 总行数）；<code>findSection</code> O(节数)；<code>findValue</code> O(r)（r = 该节记录数）</td><td>逐行扫描 + 手维护一张「值 → 行号」旁表</td><td><code>config/default.ini</code> → <code>IniFile::parse</code> → <code>IniSection</code>/<code>IniRecord</code> → <code>ConfigLoader::load</code></td><td>只认 <code>#</code> 注释；重复节名直接失败；不做语义校验（语义都在 <code>ConfigLoader</code>）</td></tr>
 <tr><td><code>Config</code></td><td>一次加载的完整结果：图 + 车辆 + 订单 + 全局参数</td><td>把「文件里的四类数据」收成一个值对象，规划器与界面只依赖它、不依赖 INI 形状；事件<strong>等级</strong>与间隔集中在 <code>GeneralConfig</code>，权重由 <code>eventLevelWeight</code> 一处派生（配置里不写权重数字）</td><td>O(n + m + 订单数) 空间；纯数据、无方法</td><td><code>ConfigLoader</code> 要回传 4 个出参，或每个调用点自己再解析一遍</td><td><code>ConfigLoader::load</code> → <code>Config</code> → <code>replan</code>（GUI 入口）/ <code>planRoute</code>（CLI <code>--plan-summary</code>、自检与测试入口）/ <code>MainWindow</code> 按值持有</td><td>事件参数只剩 <code>event_interval_min</code>（旧的真实秒级字段已删除）；<code>Config::graph</code> 是<strong>值</strong>，不是引用</td></tr>
-<tr><td><code>LogisticsGraph</code></td><td>有向带权图：<code>nodes_</code> 顺序表 + <code>out_</code> 邻接表，两者下标严格对齐</td><td>图是稀疏的（30 节点 / 106 有向边）⇒ 邻接矩阵 900 格绝大多数为空、而每格还要塞 3 个权重；下标对齐让「节点 i 的出边」是 O(1)，Dijkstra 不必每步筛边</td><td>n、m、deg：<code>indexOf</code> <strong>O(n)</strong>（线性扫，无 ID→索引映射）；<code>findEdge</code> O(deg)；<code>addNode</code> O(n)；<code>removeNode</code> <strong>O(n+m)</strong>（入边散落在别人的出边表里）；空间 O(n+m)</td><td>Dijkstra 每轮自己从边表里筛边（每次 O(m)），或另建一份邻接结构</td><td><code>ConfigLoader</code> 装配 → <code>Dijkstra</code> 只读 <code>adjacency()</code>、io 输出邻接表/邻接矩阵 → <code>Traffic</code>/<code>GraphEdit</code> 就地改 → GUI 只读遍历</td><td>没有反向邻接表 ⇒ 删点 O(n+m)；<code>indexOf</code> 是 O(n)（源码注明「节点数很小（30 量级），不为它引入索引结构」）；**不提供可写 <code>Edge*</code>**，防调用方改坏 <code>fromId</code> 等不变量</td></tr>
+<tr><td><code>LogisticsGraph</code></td><td>有向带权图：<code>nodes_</code> 顺序表 + <code>out_</code> 邻接表，两者下标严格对齐</td><td>图是稀疏的（30 节点 / 100 有向边）⇒ 邻接矩阵 900 格绝大多数为空、而每格还要塞 3 个权重；下标对齐让「节点 i 的出边」是 O(1)，Dijkstra 不必每步筛边</td><td>n、m、deg：<code>indexOf</code> <strong>O(n)</strong>（线性扫，无 ID→索引映射）；<code>findEdge</code> O(deg)；<code>addNode</code> O(n)；<code>removeNode</code> <strong>O(n+m)</strong>（入边散落在别人的出边表里）；空间 O(n+m)</td><td>Dijkstra 每轮自己从边表里筛边（每次 O(m)），或另建一份邻接结构</td><td><code>ConfigLoader</code> 装配 → <code>Dijkstra</code> 只读 <code>adjacency()</code>、io 输出邻接表/邻接矩阵 → <code>Traffic</code>/<code>GraphEdit</code> 就地改 → GUI 只读遍历</td><td>没有反向邻接表 ⇒ 删点 O(n+m)；<code>indexOf</code> 是 O(n)（源码注明「节点数很小（30 量级），不为它引入索引结构」）；**不提供可写 <code>Edge*</code>**，防调用方改坏 <code>fromId</code> 等不变量</td></tr>
 <tr><td><code>Node</code>·<code>Edge</code>（记录）</td><td>图的两条记录类型；<code>Edge</code> 携带三权重（距离/耗时/成本）+ <code>baseTimeMin</code> + <code>congested</code></td><td>三权重并存才能「同一张图、三套策略」（<code>pickWeight</code> 只换维度）；<code>baseTimeMin</code> 单列出来，是因为路况判定要「相对基准的增幅」，而 <code>timeMin</code> 会被就地改写 ⇒ 没有基准就无法判断「畅通」</td><td>定长 O(1)；<code>findEdge(from,to)</code> O(deg)</td><td>想把耗时还原成「畅通」就得另存一张初始耗时表，并与图永远保持同步</td><td><code>ConfigLoader</code> 构造 → <code>LogisticsGraph::out_</code> → <code>Dijkstra</code> 松弛 / <code>Traffic::simulateTrafficChange</code> 改 <code>timeMin</code> / GUI 画箭头</td><td><code>updateEdgeTime</code> 只改 <code>timeMin</code>，<code>congested</code> 由「是否高于 <code>baseTimeMin</code>」自动维护；<code>Node::x/y</code> 只供 GUI 布局，不参与权重计算</td></tr>
 </tbody></table></div>
 <h3>3. 表 2 · 手写算法层（「手写算法、不手写轮子」的落点）</h3>
@@ -351,7 +315,7 @@ GraphScene::syncScene（路径高亮 isEdgeOnRoute / 拥堵标记 / 车辆位置
 <tr><td><code>buildAll</code>（多起点 + 两级兜底 + 降载）</td><td>构造总调度：起点版本枚举 → 全量兜底 → 降载 → 拒绝</td><td>单一 EDD 起点会让某个策略在 ② 上被反超（单起点时成本策略 168.5 元 &gt; 距离策略 145.3 元）；多起点把「插入序」这一维也纳入搜索，仍用<strong>同一把三键</strong>取优</td><td>3 个起点版本 ×（构造 + repair）≈ 3 × O(m_task·n³)；多起点<strong>只在整批构造</strong>（基地 / 空车 / 发车时刻）启用</td><td>自己写「哪个起点更好」的判断、失败后的重排、降载触发</td><td><code>insertionStarts</code> → <code>buildAll</code> → <code>Outcome{route, reason}</code> → <code>finalize</code></td><td>中途重规划（<code>replan</code> 带在车货/非发车时刻）<strong>单起点</strong>：构造次数多、时间预算不允许；<code>--self-check-actions</code> 36s 量级正是这条链的代价</td></tr>
 <tr><td><code>GraphEdit</code>（<code>addRandomCustomer</code>·<code>closeRandomRoad</code>·<code>makeSyntheticEdge</code>）</td><td>动态增删：随机位置插新客户、随机封一条路（双向删边）、手工加边的权重估算</td><td>坐标 → 权重的换算<strong>从图自身既有边推算</strong>平均比值（<code>estimateScale</code>），不硬编码「坐标单位 → 公里」⇒ 不与数据集尺度脱钩；封路前用 BFS 检查「封了以后还连不通」，<strong>不封桥</strong> ⇒ 不会把一片区域变成孤岛</td><td><code>estimateScale</code> O(m)；<code>reachesSkipping</code> 手写 BFS，队列用 <code>vector</code> + 游标、<code>seen</code> 线性查找 ⇒ O(n·(n+m)) 量级；<code>addRandomCustomer</code> 找最近既有节点 O(n)</td><td>自己写「最近点 + 双向连边 + 权重估算 + 连通性检查」</td><td>事件分派 → <code>GraphEdit</code> → <code>LogisticsGraph::addNode</code>/<code>addEdge</code>/<code>removeEdge</code> → 图变了，后续规划在新图上跑</td><td><code>seen</code> 是线性查找而不是 <code>set</code>（节点量小）；封路是<strong>双向</strong>删边，在含单向边的图里反向边本就可能不存在；<code>makeSyntheticEdge</code> 在坐标重合时返回 false；<code>addRandomCustomer</code> 建边失败会回滚删点</td></tr>
 <tr><td><code>SimEvent</code>（<code>nextEventTimeMin</code>·<code>pickEvent</code>·<code>EventWeights</code>）+ <code>Rng</code></td><td>软件内时间的事件模型：每 <code>intervalMin</code> 一个事件刻、每刻恰抽 1 个事件，四类权重由等级派生（默认 27:3:9:1，Σ=40）</td><td><strong>两个独立理由，别混</strong>：①用软件内时钟而不是真实定时器／推进计数，是为了「推进粒度不影响事件串」（D24）；②手写 <code>xorshift32</code> 而不是 <code>&lt;random&gt;</code>，是<strong>可复现性</strong>选择（同种子必得同序列，测试能逐值断言不 flaky），<strong>不是</strong>因为 STL 被禁</td><td><code>pickEvent</code> 单次 O(4) 前缀扫描（不预先算总和再赌一次）；<code>nextEventTimeMin</code> O(1) 且严格大于 now；<code>Rng</code> 每步 3 次移位异或 O(1)</td><td>自己写加权抽签、全零权重的兜底、事件刻对齐</td><td><code>GeneralConfig</code>（权重 + 间隔）→ <code>nextEventTimeMin</code> + <code>pickEvent</code> → GUI 事件分派 → <code>Traffic</code> / <code>insertUrgentOrder</code> / <code>GraphEdit</code></td><td>权重 ≤ 0 的种类<strong>永不被抽中</strong>（写 0 再问「为什么不出现」是误用）；全零时保底 <code>Traffic</code> 且<strong>仍消耗一次随机数</strong>（契约：一次抽签 = 一次 rng 消耗，否则两条路径的事件串会错位）；<code>intervalMin &lt;= 0</code> 返回 <code>nowMin + 1</code></td></tr>
-<tr><td><code>simulateTrafficChange</code>·<code>TrafficChange</code>·<code>TrafficReport</code>·<code>needsReplan</code></td><td>一次路况变化中被改动的边清单（增幅 + 畅通/拥堵），以及「要不要重算」的判定</td><td>把「这次改了什么」落成<strong>可审的数据</strong>——因为触发判定要问「受影响的边是否恰在当前路线的相邻两站之间」；增幅每次<strong>重设</strong>为 <code>baseTimeMin×(1+ratio)</code> 而不是在原值上叠加 ⇒ 耗时不会逐次失控增长，<code>baseTimeMin</code> 永远是基准</td><td>count = 改动边数（默认 <code>round(0.1×106)</code> = <strong>11</strong>）：选边用<strong>部分 Fisher-Yates</strong> O(count)（只需前 count 个位置被打乱，全排列是浪费）；<code>needsReplan</code> O(count × 路线长度)</td><td>分不清「改了但不在我路上」和「改在我必经段上」，只能每次事件都全量重算</td><td><code>simulateTrafficChange</code> → <code>LogisticsGraph::updateEdgeTime</code>（就地改 <code>timeMin</code>）→ <code>TrafficReport</code> → <code>needsReplan</code> / <code>replanIncremental(report)</code></td><td>只有「增幅 ≥ 阈值 <strong>且</strong>恰在路线相邻两站」才触发（畅通变更 <code>increaseRatio=0</code>，永不触发）；<code>needsReplan</code> 与 GUI 高亮共用 <code>isEdgeOnRoute</code> 同一条逻辑</td></tr>
+<tr><td><code>simulateTrafficChange</code>·<code>TrafficChange</code>·<code>TrafficReport</code>·<code>needsReplan</code></td><td>一次路况变化中被改动的边清单（增幅 + 畅通/拥堵），以及「要不要重算」的判定</td><td>把「这次改了什么」落成<strong>可审的数据</strong>——因为触发判定要问「受影响的边是否恰在当前路线的相邻两站之间」；增幅每次<strong>重设</strong>为 <code>baseTimeMin×(1+ratio)</code> 而不是在原值上叠加 ⇒ 耗时不会逐次失控增长，<code>baseTimeMin</code> 永远是基准</td><td>count = 改动边数（默认 <code>round(0.1×100)</code> = <strong>10</strong>）：选边用<strong>部分 Fisher-Yates</strong> O(count)（只需前 count 个位置被打乱，全排列是浪费）；<code>needsReplan</code> O(count × 路线长度)</td><td>分不清「改了但不在我路上」和「改在我必经段上」，只能每次事件都全量重算</td><td><code>simulateTrafficChange</code> → <code>LogisticsGraph::updateEdgeTime</code>（就地改 <code>timeMin</code>）→ <code>TrafficReport</code> → <code>needsReplan</code> / <code>replanIncremental(report)</code></td><td>只有「增幅 ≥ 阈值 <strong>且</strong>恰在路线相邻两站」才触发（畅通变更 <code>increaseRatio=0</code>，永不触发）；<code>needsReplan</code> 与 GUI 高亮共用 <code>isEdgeOnRoute</code> 同一条逻辑</td></tr>
 </tbody></table></div>
 <h3>4. 表 3 · 调度状态层（被算法承载、被界面消费的记录）</h3>
 <div class="tblwrap"><table><thead><tr>
@@ -398,6 +362,20 @@ GraphScene::syncScene（路径高亮 isEdgeOnRoute / 拥堵标记 / 车辆位置
 <tr><td><code>TrafficChange</code></td><td><code>fromId</code>/<code>toId</code> / <code>increaseRatio</code> / <code>congested</code></td><td>一次改动的账目；<code>increaseRatio</code> 就是本次施加的增幅（<strong>不叠加</strong>）</td></tr>
 <tr><td><code>EventLevel</code> · <code>EventWeights</code></td><td><code>extra_low/low/medium/high</code> → 1/3/9/27；默认 路况/紧急/普通/封路 = <strong>27/3/9/1（Σ=40）</strong></td><td>配置只写等级，权重由 <code>Config.h::eventLevelWeight</code> 一处派生；抽签扫描顺序即枚举顺序，决定并列时的确定性</td></tr>
 <tr><td><code>PlanStatus</code></td><td><code>Ok</code> / <code>OrderExceedsCapacity</code> / <code>Unreachable</code></td><td>只有「<strong>单笔</strong>订单就超载」或「存在不可达点」才不可行；<strong>总需求超载是常态</strong>（前缀载重）</td></tr>
+</tbody></table></div>
+<h3>5. 表 5 · 规格四～八新增结构（速查；完整七栏见 <code>docs/数据结构地图.md</code> §4d）</h3>
+<div class="tblwrap"><table><thead><tr>
+<th>结构</th>
+<th>是什么 / 为什么是它</th>
+<th>源码落点</th>
+<th>守卫</th>
+</tr></thead><tbody>
+<tr><td><code>ReachScope</code> / <code>reachAllowsEdge</code></td><td>一台车的可达范围（慢车守的簇 + 是否快车）。慢车只走两端都在本簇的边；快车不限。角色→簇只算一次、边准入只判一次，六处路径入口共用，避免慢车从另一个入口跑出簇。</td><td><code>src/core/RoutePlanner.h/.cpp</code>：<code>ReachScope</code> / <code>reachScopeOf</code> / <code>reachScopesOf</code> / <code>reachAllowsEdge</code>；<code>Dijkstra</code> 的 <code>EdgeAllowed</code>；<code>CostMatrix::build(graph, scope)</code> / <code>scopePath</code></td><td><code>cli_plan_summary::checkSlowIsolationRoutes</code>（G36，含三类植入违规自证）；<code>config_tests</code>（慢车出生点在本簇站）</td></tr>
+<tr><td><code>auditSlowIsolation</code></td><td>慢车越簇审计的独立实现：读计划里的节点序列（可带已走过的节点），检查别簇节点 / 跨簇边 / 仓库边 / 站间边。独立于规划器谓词，谓词写错时审计仍能红。</td><td><code>src/core/RoutePlanner.cpp::auditSlowIsolation</code>；<code>src/gui/MainWindow.cpp::auditSlowIsolationNow</code>（每次计划替换 + 每个演示动作）</td><td><code>cli_demo_transfer::checkSlowIsolationDuringDemo</code>（G37：22 轮 / 117 帧 / 违规 0）；<code>--ui-probe</code> #63 静态审计（G38）</td></tr>
+<tr><td><code>CorridorBatch</code> / <code>CorridorTrip</code> / <code>RelayWork</code></td><td>走廊批量接力的工作集：跨簇单按 <code>(S_A,S_B)</code> 分组，一条走廊的 L2 只插一次（整组同站取走/卸入），超容量按 ID 序拆趟；三遍全局扫描 + 站时刻定点收敛，解决「逐单插入互相挪站停靠」的自我破坏。</td><td><code>src/core/RoutePlanner.cpp</code>：<code>applyRelayLayer</code> / <code>relayLayerOnce</code> / <code>relayTripStage1..4</code> / <code>relayConvergeTrips</code> / <code>buildRelayOnwardSpecs</code></td><td><code>integration_tests::checkCorridorBatchRelay</code>（2 处站内取走 / 每处 ≥2 单 / 合计 12 单）；<code>config_tests</code> 数据参半①②③</td></tr>
+<tr><td><code>RoutePlan</code> 归位字段 + <code>homeWait</code></td><td>慢车回本簇站、快车回起始仓库；归位是行驶（计入三项指标、不产生 penalty、幂等）。<code>homeWait</code>：停在出生点且空车等 L1 货不计前瞻窗口 W；离开主场后仍受 W=60 约束。</td><td><code>src/core/RoutePlanner.cpp::homeNodeOf</code> / <code>applyIdleHoming</code> / <code>replay</code>（homeWait）；<code>RoutePlan</code> 的 <code>homeNodeId</code> / <code>homed</code> / <code>homing*</code></td><td><code>routeplanner_tests::testIdleHomingSemantics</code>；<code>cli_plan_summary::checkIdleHomingRows</code>；<code>cli_plan_summary::checkHomeWaitAndRelayCoverage</code></td></tr>
+<tr><td>转运账本三态</td><td>已实际执行的卸入才进账本；状态列三态：在站 / 在途（Vxx HH:MM 取走）/ 已送达；「站内待取走」只读未取走行，两列同源。</td><td><code>src/gui/MainWindow.h::TransitLedgerEntry</code>；<code>MainWindow.cpp::updatePanels</code> / <code>transitLedgerStatuses</code></td><td><code>--self-check-actions</code> 第 9 段 G33；<code>cli_ui_probe</code> G14</td></tr>
+<tr><td>道路分级</td><td>高速 180–240km / 国道 260km / 城内两级；画布三档样式（高速墨蓝粗双线 / 国道土黄虚线 / 城内浅灰细线），线型 + 粗细 + 明度三重差异。</td><td><code>tools/generate_dataset.py</code>（<code>TRUNK_KM</code> / <code>NATIONAL_KM</code> / <code>road_class</code>）；<code>src/gui/GraphScene.cpp::roadClassOf</code>；<code>src/gui/EdgeItem.cpp</code></td><td><code>dataset_selfcheck</code>（干线/国道 ≥100km、双策略可分化）</td></tr>
 </tbody></table></div>
 <footer>本页的表由 <a href="../../docs/数据结构地图.md">docs/数据结构地图.md</a> 的表格机械转换而来，事实只有那一个真相源；改数字请改该 MD 并同步本页。索引：<a href="../../docs/文档导航.md">docs/文档导航.md</a> · 导览：<a href="项目速懂.md">start-here/read/项目速懂.md</a> · 报告要用的流程图与 UML：<a href="../../docs/figures/README.md">docs/figures/</a>（F1–F6 + U1–U4）</footer>
 </body></html>

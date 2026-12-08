@@ -23,7 +23,7 @@
 bash 启动软件.sh                  # 启动 GUI（首次会自动 CMake 配置 + 编译）
 (cd build && ctest)              # 全部自动化测试：17 个目标（以 ctest -N 为准）
                                  # 四套断言口径（以 §3 的实测为准）：9 个二进制 3894 项 / cli_plan_summary 809 项 /
-                                 # cli_demo_transfer 25 项 / --self-check-actions 126 条 OK
+                                 # cli_demo_transfer 25 项 / --self-check-actions 129 条 OK
 ./build/app --help               # 主程序全部命令行选项
 ```
 
@@ -84,7 +84,7 @@ bash 启动软件.sh                  # 启动 GUI（首次会自动 CMake 配�
   ① 9 个 C++ 测试二进制自报合计 **3894 项**（core 101 / config 696 / minheap 28 / simevent 53 /
   dijkstra 19 / routeplanner 1531 / integration 1333 / traffic 99 / graphedit 34）；
   ② `cli_plan_summary`（L2 文本守卫）**809 项**；③ `cli_demo_transfer` **25 项**；
-  ④ `--self-check-actions` **126 条 OK**（以实测为准）。
+  ④ `--self-check-actions` **129 条 OK**（2026-12-08 实测；规格八 #65 主场待命守卫 +3，原记 126）。
   这四者与 ctest 目标数（当前 **17**）是**不同载体**的计数，不能相加。
 
 - **界面守卫的两处口径修正（#60）**：`--ui-probe` 的「超时行排最前」按**前缀性**判
