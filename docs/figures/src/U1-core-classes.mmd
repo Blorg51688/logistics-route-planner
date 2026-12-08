@@ -9,6 +9,8 @@
 %%      src/core/MinHeap.h    class MinHeap（Entry 在类内 private）
 %%      src/core/Dijkstra.h   struct PathResult + 自由函数 shortestPath
 %%      src/core/RoutePlanner.h  struct Stop/StopDelivery/OffloadLeg/StashState/RoutePlan/OnboardItem/InsertResult
+%%      src/core/RoutePlanner.h  struct ReachScope / SlowIsolationViolation（规格七 #63 慢车物理断路）
+%%      src/core/RoutePlanner.h  RoutePlan 的 homeNodeId/homed/homing*（规格五 #57 空闲归位）
 %%                            + enum class LegKind / struct Leg（规格三 §1：腿与就绪链）
 %%                            + struct TransitLeg（转运账本的两端齐全记录）
 %%                            + struct CustodyGap / CustodyReport + 自由函数 auditCustody（custody 审计）
@@ -22,6 +24,8 @@
 %%                            + rescheduleFleet / localReplanTwoVersion / chooseVehicleForNewOrder
 %%                            + affectedVehiclesForTraffic / affectedVehiclesForClosure / aggregateFleet
 %%                            + 常量 kLookaheadWindowMin（60，车等货上限）
+%%                            + reachScopeOf / reachScopesOf / reachAllowsEdge / auditSlowIsolation（断路）
+%%                            + homeNodeOf / applyIdleHoming（归位）；走廊批量接力内部结构 CorridorBatch/CorridorTrip 见 F8
 %%      src/core/Traffic.h    struct TrafficChange/TrafficReport + 自由函数
 %%                            simulateTrafficChange/needsReplan
 %%      src/core/SimEvent.h   enum SimEventKind · struct EventWeights + 自由函数
@@ -185,6 +189,14 @@ classDiagram
             +int returnArrivalMin
             +double totalCostYuan
             +int totalPenaltyMin
+            +string homeNodeId（规格五 #57）
+            +int homeArrivalMin
+            +bool homed
+            +string homingFromNodeId
+            +double homingDistanceKm
+            +double homingTimeMin
+            +double homingCostYuan
+            +double warehouseReturnKm
         }
         class OnboardItem {
             +string nodeId
@@ -233,6 +245,16 @@ classDiagram
             +bool ok
             +vector~CustodyGap~ gaps
         }
+        class ReachScope {
+            +bool slow
+            +vector~int~ clusters
+            +bool legacyStart
+        }
+        class SlowIsolationViolation {
+            +string vehicleId
+            +string kind
+            +string detail
+        }
         class FleetPlan {
             +vector~RoutePlan~ vehicles
             +vector~Leg~ legs（按订单 ID 升序、同单内腿序 1→3）
@@ -266,6 +288,8 @@ classDiagram
             +rescheduleFleet(...) FleetRescheduleResult$
             +auditCustody(vehicles, plans, orders, rejected) CustodyReport$
             +localReplanTwoVersion / chooseVehicleForNewOrder / affectedVehiclesForTraffic / affectedVehiclesForClosure$
+            +reachScopeOf / reachScopesOf / reachAllowsEdge / auditSlowIsolation$
+            +homeNodeOf / applyIdleHoming（空闲归位；规格五 #57）
             +finalize(内部)：stops → 扁平视图 + 指标
         }
         class Traffic {
@@ -327,5 +351,7 @@ classDiagram
     CustodyReport "1" *-- "*" CustodyGap : gaps
     RoutePlanner ..> Leg : buildLegs 产出（readyTime 链）
     RoutePlanner ..> CustodyReport : auditCustody 只读 stops 得出
+    RoutePlanner ..> ReachScope : reachScopeOf / reachAllowsEdge（六处路径入口共用唯一谓词）
+    RoutePlanner ..> SlowIsolationViolation : auditSlowIsolation（独立实现，不复用断路谓词）
     RoutePlanner ..> FleetPlan : planFleet 产出
     Order ..> RoutePlanner : makeCtx 转成 Request（A/B/kg/逐单窗口）

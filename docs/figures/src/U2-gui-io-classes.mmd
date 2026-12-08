@@ -1,21 +1,24 @@
 %%{init: {'theme':'base'}}%%
 %% U2 类图：gui 层（Qt6）+ io 层（零 Qt）
-%% 依据 src/gui/MainWindow.h   class MainWindow（含 struct VehicleState：物理事实唯一权威来源）
-%%      src/gui/GraphScene.h   class GraphScene（#50 画布简化：setFleetRoutes/fastFlags 角色两色、
-%%                               setVehicleMarks 车辆环、roleColor / vehicleColor）
-%%      src/gui/MainWindow.cpp  syncScene（canvasTargetRoutes / fastVehicleFlags / setFleetRoutes / setVehicleMarks）
-%%      src/gui/NodeItem.h     class NodeItem
-%%      src/gui/EdgeItem.h     class EdgeItem
-%%      src/io/ConfigLoader.h  class ConfigLoader
-%%      src/io/IniFile.h       class IniFile + struct IniSection / IniRecord
-%%      src/io/StringUtil.h    trim / 分割（辅助）
-%%      src/core/Config.h      struct Config（core，因 MainWindow 持有而在此引用）
-%%      src/core/RoutePlanner.h struct RoutePlan / OnboardItem（core，被界面消费）
+%% 依据 src/gui/MainWindow.h   class MainWindow（含嵌套 struct VehicleState / TransitLedgerEntry / VehicleRuntime）
+%%      src/gui/MainWindow.cpp  buildDocks（#59 右侧「信息」三页 + #62 底部「日志」一页）
+%%                               updatePanels（车辆一车一行 / 订单 7 列 / 中转站 5 列 / 账本 7 列三态）
+%%                               syncScene / canvasTargetRoutes / auditSlowIsolationNow（#63 逐帧审计）
+%%      src/gui/GraphScene.h/.cpp class GraphScene（#50：setFleetRoutes / setVehicleMarks / roleColor；
+%%                               #54：roadClassOf 三档道路分级）
+%%      src/gui/EdgeItem.h/.cpp  class EdgeItem（RoadClass::Trunk / National / City 三档样式）
+%%      src/gui/NodeItem.h/.cpp  class NodeItem（车辆环 + tooltip 车号）
+%%      src/io/ConfigLoader.h/.cpp class ConfigLoader
+%%      src/io/IniFile.h/.cpp    class IniFile + struct IniSection / IniRecord
+%%      src/io/StringUtil.h      trim / 分割（辅助）
+%%      src/core/Config.h        struct Config（core，因 MainWindow 持有而在此引用）
+%%      src/core/RoutePlanner.h  struct RoutePlan / OnboardItem / ReachScope（core，被界面消费）
 %% ----
 %% 重要读法：
 %%  · 依赖方向单向：core ← io ← gui。gui 只"只读查询 + 调业务方法 + 按结果重建图元"。
 %%  · VehicleState 是 MainWindow 的嵌套 struct（不是独立顶层类），
 %%    重规划只读它作为输入，绝不改写；plan_ 只描述"接下来怎么走"。
+%%  · 规格二起每车一份 VehicleRuntime（state + plan + 游标），不再是单车的 state_/nodeIndex_。
 %%  · MainWindow 的私有方法很多，这里只列与调度/界面同步直接相关的；
 %%    调试/探针入口（renderToFile / runDemoActions / *Summary / autoSave* 等）不画，见头文件。
 %%  · 行号不写：会漂，用符号名。
@@ -32,37 +35,56 @@ classDiagram
         class QGraphicsItem {
             <<external>>
         }
+        class QTabWidget {
+            <<external>>
+        }
     }
 
     namespace GUI 层 {
         class MainWindow {
             -Config config_
-            -RoutePlan plan_
-            -VehicleState state_
+            -Config initialConfig_
             -GraphScene* scene_
-            -size_t nodeIndex_
-            -size_t stopCursor_
-            -int nextEventMark_
-            +MainWindow(config)
-            +closeEvent(event)
-            +showInteractive()
+            -QGraphicsView* view_
+            -vector~VehicleRuntime~ fleet_
+            -int fleetClockMin_
+            -size_t activeVehicle_
+            -FleetPlan fleetPlan_
+            -vector~TransitLedgerEntry~ transitLedger_
+            -QTabWidget* rightTabs_
+            -QTabWidget* bottomTabs_
+            -QWidget* rightVehiclePage_
+            -QWidget* rightOrderPage_
+            -QWidget* rightTransitPage_
+            -QTableWidget* vehicleTable_
+            -QTableWidget* orderTable_
+            -QTableWidget* transitTable_
+            -QTableWidget* transitLedgerTable_
+            -QPlainTextEdit* logView_
+            -QLabel* clockLabel_
+            -QTextBrowser* routeInfo_（#62 起隐藏）
+            -QTableWidget* stopTable_（#62 起隐藏）
+            -vector~vector~string~~ slowVisited_
+            -vector~string~ slowViolations_
+            -int slowAuditFrames_
+            +MainWindow(config, configPath)
+            +buildActions()
+            +buildDocks()
+            +replanFleet()
             +replan()
-            +onSimulateTraffic()
-            +onInsertUrgentOrder()
-            +onAddRandomCustomer()
-            +onCloseRandomRoad()
             +onAdvanceStop()
             +onAdvanceMoment()
             +onSimModeTriggered(action)
             +afterPlanReplaced()
             +syncScene()
             +updatePanels()
+            +auditSlowIsolationNow()
+            +canvasTargetRoutes() vector~vector~string~~
+            +transitLedgerStatuses() QStringList
+            +rightTabTitles() / bottomTabTitles() QStringList
+            +rightVisiblePageCount() / bottomVisiblePageCount() int
             -settleEventsUpTo(timeMin)
             -advanceClockTo(timeMin)
-            -currentPositionId() string
-            -currentLoadKg() double
-            -onboardGoods() vector~OnboardItem~
-            -remainingOrders() vector~Order~
         }
 
         class VehicleState {
@@ -76,8 +98,30 @@ classDiagram
             +int incurredPenaltyMin
             +vector~LateStop~ deliveredLate
             +set~string~ pickedOrderIds
-            +set~OffloadKey~ executedOffloads
+            +set~string~ deliveredOrderIds
+            +set~OffloadKey~ appliedOffloads
+            +vector~OnboardItem~ stashItems
+            +string stashStation
             +sumOnboard() double
+        }
+
+        class VehicleRuntime {
+            +VehicleState state
+            +RoutePlan plan
+            +size_t nodeIndex
+            +size_t stopCursor
+            +int departTimeMin
+        }
+
+        class TransitLedgerEntry {
+            +string orderId, stationId
+            +double kg
+            +string inVehicleId
+            +int inTimeMin
+            +string outVehicleId
+            +int outTimeMin
+            +bool pickedUp
+            +bool delivered
         }
 
         class GraphScene {
@@ -91,12 +135,12 @@ classDiagram
             +highlightRoute(routeNodes)
             +clearHighlight()
             +setFleetRoutes(routes, selectedVehicle, fastFlags)（#50：只画每车到下一个目标，颜色按角色）
-            +setVehicleMarks(atNodeIds, fastFlags)（#50：每车节点外一个环，同节点多车 slot 错开）
+            +setVehicleMarks(atNodeIds, fastFlags, vehicleIds)（#62：车辆环 + tooltip 车号）
             +setVehiclePosition(nodeId)
             +setAllLabelsVisible(on)
             +vehiclePosition() string
-            +roleColor(fast) QColor$（#50：慢车青 / 快车洋红）
-            +vehicleColor(vehicleIndex) QColor$（离屏图/历史探针用，按行序四色）
+            +roleColor(fast) QColor$（慢车青 / 快车洋红）
+            +vehicleColor(vehicleIndex) QColor$（离屏图/历史探针用）
             -refreshLabelVisibility()
         }
 
@@ -116,15 +160,24 @@ classDiagram
             -NodeItem* target_
             -Edge edge_
             -WeightType weight_
+            -RoadClass roadClass_
             -bool highlighted_
             -bool labelVisible_
             +adjust()
             +setWeightType(weight)
+            +setRoadClass(cls)（#54：Trunk / National / City）
             +setHighlighted(on)
             +setLabelVisible(on)
             +highlighted() bool
             +fromId() string
             +toId() string
+        }
+
+        class RoadClass {
+            <<enumeration>>
+            +Trunk（高速：墨蓝粗双线）
+            +National（国道：土黄虚线）
+            +City（城内：浅灰细线）
         }
     }
 
@@ -159,16 +212,23 @@ classDiagram
     QGraphicsItem <|-- NodeItem
     QGraphicsItem <|-- EdgeItem
     MainWindow *-- GraphScene : scene_（构造时 new）
-    MainWindow *-- VehicleState : state_（物理事实唯一权威来源，重规划只读不改）
+    MainWindow *-- VehicleRuntime : fleet_（每车一份；物理事实唯一权威来源，重规划只读不改）
+    VehicleRuntime *-- VehicleState : state
+    VehicleRuntime *-- RoutePlan : plan（每次重规划整体替换）
+    MainWindow *-- TransitLedgerEntry : transitLedger_（已实际执行的卸入；跨重规划保留）
+    MainWindow *-- QTabWidget : rightTabs_（#59 三页：车辆 / 订单 / 中转与配送网）
+    MainWindow *-- QTabWidget : bottomTabs_（#62 一页：日志）
     GraphScene *-- NodeItem : nodes_（build 时 addItem，场景拥有）
     GraphScene *-- EdgeItem : edges_（同上）
     NodeItem "2" <-- "1" EdgeItem : source_ / target_（指针，不拥有）
+    EdgeItem ..> RoadClass : roadClass_（#54 三档道路分级）
     ConfigLoader ..> IniFile : loadFromFile / parse
     ConfigLoader ..> Config : 组装 + 校验
     MainWindow o-- Config : config_（按值持有，构造时移入）
-    MainWindow ..> RoutePlan : plan_（每次重规划整体替换）
+    MainWindow ..> RoutePlan : fleet_[].plan（每次重规划整体替换）
     MainWindow ..> OnboardItem : onboardGoods() 交给规划器
     MainWindow ..> NodeItem : setVehiclePosition / setVehicleHere
+    MainWindow ..> ReachScope : 途中重规划按 reachScopesOf 传入（#63 慢车断路）
     GraphScene ..> EdgeItem : highlightRoute → isEdgeOnRoute（与 core 同一判定）
     IniFile "1" *-- "*" IniSection : sections_
     IniSection "1" *-- "*" IniRecord : records（自带 lineNo）
