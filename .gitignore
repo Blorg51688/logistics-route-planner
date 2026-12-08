@@ -37,3 +37,8 @@ logs/
 
 # DSH 工作区元数据（deck 工具生成，本地工件，不入课程仓库）
 docs/agents/workspace.yaml
+
+# 课程设计报告成品与个人信息（仓库公开，不入库；用户 2026-12-08 决定）
+requirements/my-info.txt
+start-here/deliverables/*
+!start-here/deliverables/README.md
